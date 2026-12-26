@@ -132,3 +132,6 @@ the checked-baseline reproducer and the release campaign instructions.
 
 See HISTORY.md for the four-module follow-up comparing unchanged
 retries after test-first and check-first setup on the same upstream base.
+
+REMEMBERING.md follows the same failure for 50 unchanged retries and
+reports when upstream overtook the patch on CPU and elapsed time.

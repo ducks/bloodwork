@@ -110,26 +110,32 @@ pub fn markdown(d: &V) -> String {
             if o["prime_check"] == true && o["experiment"] == "repair-loop" {
                 s += "A successful check seals the initial revision before the priming test. Both setup commands are excluded from the prefixes.\n\n";
             }
-            s += "The developer retries the same failing revision. Defensive runs check once before the same tests. The scripted agent tries an incorrect then a correct repair. Control applies the correct edit immediately. The initial successful test primes each cache. Prefixes exclude priming and include the extra check. Positive paired savings favor checking first.\n\n";
-            if let Some(stats) = analysis["repair_loop"]["statistics"]
-                .as_array()
-                .filter(|a| !a.is_empty())
-            {
-                s += "| Tests | Blocks | Direct median ms | Check first median ms | Median paired saving ms |\n|---:|---:|---:|---:|---:|\n";
-                for row in stats {
-                    let ms = |key: &str| row[key]["median"].as_f64().unwrap() / 1e6;
-                    s += &format!(
-                        "| {} | {} | {:.2} | {:.2} | {:+.2} |\n",
-                        row["attempts"],
-                        row["saving_ns"]["n"],
-                        ms("direct_ns"),
-                        ms("checked_ns"),
-                        ms("saving_ns")
-                    );
-                }
-                s += "\n";
+            if let Some(n) = o["retries"].as_u64() {
+                s += &format!(
+                    "One failing invocation followed by {n} unchanged retries. Setup at step zero is excluded from cumulative comparisons.\n\n"
+                );
             } else {
-                s += "No complete matched blocks.\n\n";
+                s += "The developer retries the same failing revision. Defensive runs check once before the same tests. The scripted agent tries an incorrect then a correct repair. Control applies the correct edit immediately. The initial successful test primes each cache. Prefixes exclude priming and include the extra check. Positive paired savings favor checking first.\n\n";
+                if let Some(stats) = analysis["repair_loop"]["statistics"]
+                    .as_array()
+                    .filter(|a| !a.is_empty())
+                {
+                    s += "| Tests | Blocks | Direct median ms | Check first median ms | Median paired saving ms |\n|---:|---:|---:|---:|---:|\n";
+                    for row in stats {
+                        let ms = |key: &str| row[key]["median"].as_f64().unwrap() / 1e6;
+                        s += &format!(
+                            "| {} | {} | {:.2} | {:.2} | {:+.2} |\n",
+                            row["attempts"],
+                            row["saving_ns"]["n"],
+                            ms("direct_ns"),
+                            ms("checked_ns"),
+                            ms("saving_ns")
+                        );
+                    }
+                    s += "\n";
+                } else {
+                    s += "No complete matched blocks.\n\n";
+                }
             }
         }
         if kind == "cost" {

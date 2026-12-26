@@ -9,7 +9,12 @@ cli=target/debug/bloodwork
 args=(BW-002 --experiment repair-loop --language blood --profile smoke --seed 42
     --modules 4 --functions 4 --timeout 120 --warmup 0 --iterations 1)
 mkdir -p results
-out=$(mktemp -d results/history.XXXXXXXX)
+name=history
+if [[ -n ${2:-} ]]; then
+    args+=(--retries "$2")
+    name=retries
+fi
+out=$(mktemp -d "results/$name.XXXXXXXX")
 echo "$out"
 sha256sum "$cli" > "$out/harness.sha256"
 for arm in control candidate; do
