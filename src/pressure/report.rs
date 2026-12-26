@@ -46,12 +46,24 @@ pub fn markdown(d: &V) -> String {
         text(&env["tools"]["blood"]),
         text(&env["tools"]["rustc"])
     );
+    if o["query_profile"] == true {
+        s += "Instrumented Blood run with BLOOD_QUERY_PROFILE=1. Inspect stderr in measurements.jsonl. Keep these durations separate from ordinary measurements.\n\n";
+    }
     let rows = d["observations"].as_array().unwrap();
     let analysis = analysis::findings(d);
     let waits = analysis["session"].as_array().unwrap();
     let mut latest = BTreeMap::new();
     for w in waits {
         latest.insert((text(&w["pair"]), text(&w["language"])), w);
+    }
+    for (lang, result) in analysis["comments"].as_object().unwrap() {
+        let stats = &result["delta_ns"];
+        s += &format!(
+            "## Matched comments · {lang}\n\nE04 replaced one space in E21 with a slash before OFFSET. Across {} complete blocks the median paired difference (E04 minus E21) was {:+.3} ms. E04 took longer in {} blocks. See findings.json for individual differences and reported recheck counts.\n\n",
+            stats["n"],
+            stats["median"].as_f64().unwrap() / 1e6,
+            result["triple_slower"]
+        );
     }
     s += "## Observations\n\n";
     for r in rows

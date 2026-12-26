@@ -19,6 +19,7 @@ bundles. No submission, publishing or model access is involved.
 |---|---|---|
 | A Resting Pressure | baseline | version, check, debug, release and test baselines |
 | B The Paper Cut | paper-cut | seven isolated edits with fresh baselines |
+| B follow-up | comments | one-byte marker control, see COMMENTS.md |
 | C Open Heart Surgery | surgery | constants, signatures, records, modules and rename |
 | D Hypertension | scaling | N, 2N, 4N with E06 then E09 |
 | E Circulatory Problems | topology | eight logical graphs with E06 then E09 |

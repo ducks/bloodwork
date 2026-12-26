@@ -104,8 +104,81 @@ pub fn findings(d: &V) -> V {
             )
         })
         .collect::<BTreeMap<_, _>>();
-    json!({"schema":1,"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."})
+    json!({"schema":1,"comments":comment_pairs(&rows),"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."})
 }
+// Pair only within an iteration and an identical pre-edit revision.
+// usable() already excludes warmups and failed validation groups.
+fn comment_pairs(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["kind"] != "comments" || r["operation"] != "check" {
+            continue;
+        }
+        let key = (
+            text(&r["language"]),
+            r["iteration"].as_u64(),
+            text(&r["before"]),
+        );
+        let arm = match text(&r["edit"]) {
+            "E21" => 0,
+            "E04" => 1,
+            _ => continue,
+        };
+        blocks.entry(key).or_insert([None; 2])[arm] = Some(r);
+    }
+    let mut groups: BTreeMap<_, Vec<V>> = BTreeMap::new();
+    for ((language, iteration, _), arms) in blocks {
+        let (Some(iteration), [Some(plain), Some(doc)]) = (iteration, arms) else {
+            continue;
+        };
+        let delta = doc["elapsed_ns"].as_f64().unwrap() - plain["elapsed_ns"].as_f64().unwrap();
+        groups.entry(language).or_default().push(json!({
+            "iteration":iteration, "delta_ns":delta,
+            "plain_rechecked":plain["rechecked_definitions"],
+            "triple_rechecked":doc["rechecked_definitions"]
+        }));
+    }
+    let mut result = json!({});
+    for (language, pairs) in groups {
+        let deltas: Vec<_> = pairs
+            .iter()
+            .map(|x| x["delta_ns"].as_f64().unwrap())
+            .collect();
+        let slower = deltas.iter().filter(|&&d| d > 0.).count();
+        result[language] =
+            json!({"pairs":pairs,"triple_slower":slower,"delta_ns":bench::stats(deltas)});
+    }
+    result
+}
+
+#[test]
+fn matched_comments_only() {
+    let mut rows = vec![];
+    for (iteration, edit, ns) in [
+        (1, "E04", 10),
+        (1, "E21", 18),
+        (2, "E04", 200),
+        (3, "E21", 5),
+        (3, "E04", 99),
+        (4, "E21", 2),
+        (4, "E04", 8),
+    ] {
+        rows.push(
+            json!({"kind":"comments","language":"blood","iteration":iteration,
+            "pair":format!("{iteration}-{edit}"),"operation":"check","edit":edit,"elapsed_ns":ns,
+            "before":if iteration==3 && edit=="E04" {"other"} else {"base"},
+            "validated":true,"warmup":false,"status":"passed"}),
+        );
+    }
+    rows.push(json!({"pair":"4-E04","status":"failed"}));
+    let d = json!({"observations":rows});
+    let summary = comment_pairs(&usable(&d));
+    assert_eq!(summary["blood"]["delta_ns"]["median"], -8.0);
+    assert_eq!(summary["blood"]["delta_ns"]["n"], 1);
+    assert_eq!(summary["blood"]["triple_slower"], 0);
+    assert!(summary["blood"]["pairs"][0]["plain_rechecked"].is_null());
+}
+
 fn points(d: &V, number: usize) -> BTreeMap<String, V> {
     let mut groups: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     let mut seen = BTreeSet::new();

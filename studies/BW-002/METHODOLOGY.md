@@ -36,6 +36,12 @@ Model files include both transitive counts and direct adjacency.
 
 E00 is unchanged or restoration, E01 touches an unchanged file, E02 adds
 whitespace, E03 an ordinary comment and E04 a triple-slash comment.
+E21 matches E04 with the third slash replaced by a space. The comments
+series alternates E21-first and E04-first starting with E21 after warmup.
+This adds two jobs to the full matrix. Retain the original E03 for pilot
+replay. Compare individual cells only across matching configurations.
+The optional --query-profile enables BLOOD_QUERY_PROFILE=1 in Blood-only
+runs. Keep instrumented and ordinary samples separate.
 E05 changes private bias, E06 a multiplier, E07 a public body and E08 a
 public offset. These update expected values in tests. E09 adds a zero
 parameter and E10 a zero field with coordinated consumers. E11 and E12

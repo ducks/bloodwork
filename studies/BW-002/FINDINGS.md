@@ -148,3 +148,7 @@ revisions (1798256107216536674-339258). E19 validated both build modes
 check cache before edits two and four (1798256110082605982-338936).
 Its one-second inference assumption was supplied solely to exercise the
 calculator. These checks do not alter the hypothesis classifications.
+
+## Matched comment follow-up
+
+See COMMENTS.md for the one-byte control, paired differences and separate query profiles.

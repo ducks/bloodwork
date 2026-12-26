@@ -52,6 +52,10 @@ pub struct Options {
     pub(crate) hardware: String,
     #[arg(long)]
     parallelism: Option<usize>,
+    /// Capture Blood query profiling on stderr in a separate instrumented run.
+    #[arg(long)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) query_profile: bool,
     #[arg(long, default_value_t = 2048)]
     max_disk: u64,
     #[arg(long, default_value_t = 4096)]
@@ -173,6 +177,10 @@ fn plan(a: &mut Args) -> Result<V> {
         .language
         .as_deref()
         .map_or_else(|| strings(&reg["languages"]), |l| vec![l]);
+    ensure!(
+        !o.query_profile || langs == ["blood"],
+        "profiling requires --language blood"
+    );
     let exp = o.experiment.as_deref().unwrap_or("all");
     ensure!(
         exp == "all" || strings(&reg["experiments"]).contains(&exp),
