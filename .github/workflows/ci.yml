@@ -12,8 +12,12 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@19effe9fe722874e6d46dd7182e4b8b7a43c4a99
       - run: nix develop -c make setup
+      - run: make pages
       - run: nix flake check
       - run: nix develop -c make ci
+      - run: nix develop -c make pressure-demo FLAGS="--hardware ci"
+      - run: nix develop -c make pressure-export
+      - run: nix develop -c python3 scripts/validate-pressure.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: failure()
         with:

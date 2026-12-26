@@ -1,0 +1,11 @@
+{
+ "schema":1,"id":"BW-002","name":"Blood Pressure",
+ "subtitle":"An investigation into compiler performance under sustained development workloads.",
+ "classification":"independent_comparison",
+ "languages":["blood","rust"],
+ "experiments":["baseline","paper-cut","surgery","hypertension","topology","stress-test","cache","triage","diagnostics","recovery","soft-serve","cost"],
+ "topologies":["capillary","artery","circulation","heart","branching","diamond","vascular","congestion"],
+ "profiles":{"smoke":[4,2,1,0,10],"standard":[12,8,3,1,25],"extended":[32,12,5,1,100],"publication":[50,16,30,2,100],"extreme":[1000,100,3,0,500]},
+ "sizes":{"microscopic":12,"small":120,"medium":600,"large":1200,"enormous":6000,"pathological":12000,"multi-million":25000},
+ "sessions":{"local":["E06","E05","E06","E07"],"feature":["E11","E09","E13","E10"],"maintenance":["E17","E03","E04","E05","E14"],"agent":["E15","E16","E13","E14"],"refactor":["E17","E10","E09","E20"]}
+}

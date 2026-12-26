@@ -114,4 +114,25 @@ and benchmarks include startup costs. Mock evaluations run no submitted
 code. See docs/limitations.md, docs/benchmarks.md and docs/agent-evaluations.md.
 
 Start contributions with CONTRIBUTING.md and docs/research-integrity.md.
-Future publication is planned for https://research.getmoist.dev/bloodwork.
+Preview the static research site with `make preview` and open
+http://127.0.0.1:8765/bloodwork/. See docs/pages.md for deployment.
+
+## BW-002 · Blood Pressure
+
+How much feedback time does a small edit cost? Generate paired Blood and
+Rust programs, warm isolated stores, edit the same logical module and verify
+the result. A complete smoke pass includes hundreds of processes. Try a
+single paired edit first.
+
+```sh
+make pressure-plan
+make pressure-demo
+make pressure-report
+make pressure-smoke
+make pressure-export
+```
+
+See studies/BW-002/README.md for the series, studies/BW-002/FINDINGS.md for
+the first observations and studies/BW-002/REPRODUCTION.md for budgets and
+replay. Study accessions differ from CLI experiment IDs. The service
+injection fixture remains experiment 002.

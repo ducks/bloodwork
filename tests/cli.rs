@@ -1,4 +1,5 @@
 use serde_json::Value;
+use std::path::Path;
 use std::process::{Command, Output};
 fn cli(args: &[&str], p: &std::path::Path, code: i32) -> Output {
     let output = Command::new(env!("CARGO_BIN_EXE_bloodwork"))
@@ -63,4 +64,52 @@ fn missing_compiler() {
     assert_eq!(out.status.code(), Some(1));
     let v: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(v["003"], "blocked")
+}
+#[test]
+fn pressure_ownership_and_limits() {
+    let temp = tempfile::tempdir().unwrap();
+    let p = temp.path();
+    cli(&["study", "plan", "BW-002", "--max-modules", "2"], p, 2);
+    cli(&["study", "plan", "BW-002", "--topology", "bogus"], p, 2);
+    cli(&["study", "generate", "BW-002", "--dry-run"], p, 0);
+    let dir = p.join("pressure-generated");
+    assert!(!dir.exists());
+    cli(&["study", "generate", "BW-002"], p, 0);
+    assert!(dir.join("graph.dot").exists());
+    cli(&["study", "clean", "BW-002", "--dry-run"], p, 0);
+    assert!(dir.exists());
+    cli(&["study", "clean", "BW-002"], p, 0);
+    assert!(!dir.exists());
+    std::os::unix::fs::symlink(temp.path(), dir).unwrap();
+    cli(&["study", "clean", "BW-002"], p, 2);
+}
+
+#[test]
+fn study_registry_and_manifest() {
+    let tmp = tempfile::tempdir().unwrap();
+    let list: Value =
+        serde_json::from_slice(&cli(&["study", "list"], tmp.path(), 0).stdout).unwrap();
+    for item in list.as_array().unwrap() {
+        assert!(Path::new(item["definition"].as_str().unwrap()).is_file())
+    }
+    let plan: Value = serde_json::from_slice(
+        &cli(
+            &[
+                "study",
+                "plan",
+                "BW-002",
+                "--manifest",
+                "studies/BW-002/heart.json",
+                "--experiment",
+                "baseline",
+            ],
+            tmp.path(),
+            0,
+        )
+        .stdout,
+    )
+    .unwrap();
+    assert_eq!(plan["planned_processes"], 33);
+    assert_eq!(plan["jobs"][0]["edges"], 3);
+    assert_eq!(plan["iterations"], 1);
 }

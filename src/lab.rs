@@ -74,7 +74,7 @@ fn inventory(root: &Path, p: &Path, out: &mut BTreeMap<String, String>) -> Resul
     }
     Ok(())
 }
-fn manifest(p: &Path) -> Result<V> {
+pub fn manifest(p: &Path) -> Result<V> {
     let mut m = BTreeMap::new();
     inventory(p, p, &mut m)?;
     Ok(json!(m))
@@ -212,10 +212,14 @@ impl Run {
                 .and_then(|x| x.to_str())
         );
         let mut inputs = BTreeMap::new();
+        if a.word(0) == "study" {
+            inventory(Path::new(""), Path::new("studies"), &mut inputs)?;
+        }
         if let Some(p) = &a.scenario {
             inputs.insert("custom-scenario".into(), hash(fs::read(p)?));
         }
         let definition = match a.word(0) {
+            "study" => read("studies/BW-002/study.json")?,
             "bench" => read("benchmarks/suites.json")?,
             "experiments" => experiments::list("")?,
             "eval" => {
@@ -248,7 +252,23 @@ impl Run {
             dir.join("metadata.json"),
             &json!({"schema":1,"id":id,"utc_unix_seconds":now.as_secs(),"config":config,"definition":definition,"inputs":inputs,"simulated":a.word(0)=="eval","cache":"fresh temporary root per run, see docs/benchmarks.md"}),
         )?;
-        let env = doctor(false);
+        let mut env = doctor(false);
+        if a.word(0) == "study" {
+            env["hardware_profile"] = json!(a.pressure.hardware);
+            env["affinity"] = json!(fs::read_to_string("/proc/self/status").ok().and_then(|s| {
+                s.lines().find_map(|l| {
+                    l.strip_prefix("Cpus_allowed_list:")
+                        .map(|v| v.trim().to_string())
+                })
+            }));
+            let mut cmd = command("stat");
+            cmd.args(["-f", "-c", "%T"]).arg(std::env::temp_dir());
+            if let Ok(o) = cmd.output()
+                && o.status.success()
+            {
+                env["filesystem"] = json!(String::from_utf8_lossy(&o.stdout).trim());
+            }
+        }
         let blood_ready = env["tools"]["blood"]
             .as_str()
             .is_some_and(|s| s.starts_with("blood 0.0.23 "));
@@ -298,6 +318,27 @@ impl Run {
             .env("BLOOD_CACHE_DIR", cache)
             .env("CARGO_TARGET_DIR", cache.join("target"))
             .process_group(0);
+        if self.trial.as_ref().is_some_and(|t| t.0 == "BW-002") {
+            for key in [
+                "RUSTC_WRAPPER",
+                "RUSTC_WORKSPACE_WRAPPER",
+                "RUSTFLAGS",
+                "CARGO_ENCODED_RUSTFLAGS",
+                "CARGO_INCREMENTAL",
+                "CARGO_BUILD_JOBS",
+                "CARGO_BUILD_TARGET_DIR",
+                "CARGO_BUILD_BUILD_DIR",
+                "BLOOD_OBJ_CACHE",
+                "BLOOD_PKG_CACHE",
+                "BLOOD_NO_VERDICT_CACHE",
+                "BLOOD_TEST_VM",
+                "BLOOD_TEST_PROFILE",
+                "BLOOD_TEST_ALL_REACHING",
+            ] {
+                c.env_remove(key);
+            }
+            c.env("CARGO_BUILD_BUILD_DIR", cache.join("target"));
+        }
         let mut row = capture(c, self.timeout)?;
         row["name"] = json!(name);
         row["argv"] = json!(args);
@@ -321,6 +362,9 @@ impl Run {
         let doc = json!({"metadata":read(self.dir.join("metadata.json"))?,"environment":read(self.dir.join("environment.json"))?,"summary":summary,"observations":self.rows,"failures":bad.len()});
         write(self.dir.join("summary.json"), &summary)?;
         fs::write(self.dir.join("report.md"), markdown(&doc))?;
+        if a.word(0) == "study" {
+            pressure::report::artifacts(&doc, &self.dir)?;
+        }
         write(self.dir.join("checksums.json"), &manifest(&self.dir)?)?;
         eprintln!(
             "{} observations, {} unsuccessful. Bundle {}",
@@ -354,7 +398,7 @@ fn capture(mut cmd: Command, timeout: u64) -> Result<V> {
         .stdin(Stdio::null())
         .process_group(0);
     let t = Instant::now();
-    let mut child = match cmd.spawn() {
+    let child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => {
             return Ok(
@@ -362,9 +406,59 @@ fn capture(mut cmd: Command, timeout: u64) -> Result<V> {
             );
         }
     };
+    let mut usage = std::mem::MaybeUninit::<libc::rusage>::zeroed();
+    let mut raw = 0;
+    let mut first = None;
+    let mut relevant = None;
+    let diagnostic = cmd
+        .get_args()
+        .any(|arg| arg == "--message-format=json" || arg == "--json")
+        && cmd.get_args().any(|arg| arg == "check");
+    let mut checked = 0;
+    let pid = child.id() as libc::pid_t;
     let status = loop {
-        if let Some(s) = child.try_wait()? {
-            break Some(s);
+        // wait4 returns accounting for this child, independent of prior trials.
+        let got = unsafe { libc::wait4(pid, &mut raw, libc::WNOHANG, usage.as_mut_ptr()) };
+        if got < 0 {
+            let err = std::io::Error::last_os_error();
+            if err.kind() == std::io::ErrorKind::Interrupted {
+                continue;
+            }
+            return Err(err.into());
+        }
+        if first.is_none() && (out.metadata()?.len() > 0 || err.metadata()?.len() > 0) {
+            first = Some(t.elapsed().as_nanos())
+        }
+        if diagnostic && relevant.is_none() && first.is_some() {
+            use std::os::unix::fs::FileExt;
+            let mut buf = [0; 8192];
+            while let Ok(n) = out.read_at(&mut buf, checked) {
+                if n == 0 {
+                    break;
+                }
+                let chunk = String::from_utf8_lossy(&buf[..n]);
+                if [
+                    "E0308",
+                    "E0425",
+                    "E0061",
+                    "rejected type_mismatch:",
+                    "rejected unbound_name:",
+                    "rejected argument_arity_mismatch:",
+                ]
+                .iter()
+                .any(|code| chunk.contains(code))
+                {
+                    relevant = Some(t.elapsed().as_nanos());
+                    break;
+                }
+                checked += n.saturating_sub(48) as u64;
+                if n < buf.len() {
+                    break;
+                }
+            }
+        }
+        if got == pid {
+            break Some(std::process::ExitStatus::from_raw(raw));
         }
         if STOP.load(Ordering::Relaxed) || t.elapsed().as_secs() >= timeout {
             break None;
@@ -376,7 +470,18 @@ fn capture(mut cmd: Command, timeout: u64) -> Result<V> {
     unsafe {
         libc::kill(-(child.id() as i32), libc::SIGKILL);
     }
-    child.wait()?;
+    if status.is_none() {
+        while unsafe { libc::wait4(pid, &mut raw, 0, usage.as_mut_ptr()) } < 0 {
+            let err = std::io::Error::last_os_error();
+            if err.kind() != std::io::ErrorKind::Interrupted {
+                return Err(err.into());
+            }
+        }
+    }
+    // The successful wait above initialized the structure.
+    let usage = unsafe { usage.assume_init() };
+    let cpu = |t: libc::timeval| t.tv_sec as u64 * 1_000_000_000 + t.tv_usec as u64 * 1000;
+    let rss = usage.ru_maxrss as u64 * if cfg!(target_os = "macos") { 1 } else { 1024 };
     fn contents(mut f: fs::File) -> Result<String> {
         use std::io::{Read, Seek};
         f.rewind()?;
@@ -385,7 +490,7 @@ fn capture(mut cmd: Command, timeout: u64) -> Result<V> {
         Ok(String::from_utf8_lossy(&b).into_owned())
     }
     Ok(
-        json!({"status":match status{None if STOP.load(Ordering::Relaxed)=>"interrupted",None=>"timed_out",Some(s) if s.success()=>"passed",_=>"failed"},"elapsed_ns":ns,"exit":status.and_then(|s|s.code()),"signal":status.and_then(|s|s.signal()),"stdout":contents(out)?,"stderr":contents(err)?}),
+        json!({"status":match status{None if STOP.load(Ordering::Relaxed)=>"interrupted",None=>"timed_out",Some(s) if s.success()=>"passed",_=>"failed"},"elapsed_ns":ns,"user_ns":cpu(usage.ru_utime),"system_ns":cpu(usage.ru_stime),"peak_rss_bytes":rss,"first_output_ns":first,"diagnostic_token_ns":relevant,"exit":status.and_then(|s|s.code()),"signal":status.and_then(|s|s.signal()),"stdout":contents(out)?,"stderr":contents(err)?}),
     )
 }
 pub fn check(row: &mut V, ok: bool) {
@@ -398,6 +503,9 @@ pub fn parsed(row: &V) -> V {
     serde_json::from_str(row["stdout"].as_str().unwrap_or("")).unwrap_or(V::Null)
 }
 fn markdown(doc: &V) -> String {
+    if doc["metadata"]["definition"]["id"] == "BW-002" {
+        return pressure::report::markdown(doc);
+    }
     let m = &doc["metadata"];
     let c = &m["config"];
     let mut s = format!(
@@ -449,7 +557,7 @@ fn markdown(doc: &V) -> String {
         doc["summary"]
     )
 }
-fn load(p: &Path) -> Result<V> {
+pub fn load(p: &Path) -> Result<V> {
     ensure!(
         manifest(p)? == read(p.join("checksums.json"))?,
         "integrity mismatch"

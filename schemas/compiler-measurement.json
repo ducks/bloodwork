@@ -1,0 +1,10 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "type":"object","required":["study","schema","run","language","operation","name","status","validated","pair","cache","storage","workload","metrics"],
+ "properties":{
+  "schema":{"const":1},"study":{"const":"BW-002"},"language":{"enum":["blood","rust"]},
+  "operation":{"enum":["startup","cold","warm","noop","check","diagnostic","test","test-compile","debug","release","execute"]},
+  "storage":{"type":"object","required":["allocated_bytes","apparent_bytes","files"]},
+  "validated":{"type":"boolean"},"elapsed_ns":{"type":"integer","minimum":0}
+ }
+}

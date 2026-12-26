@@ -1,0 +1,511 @@
+{
+  "schema": 1,
+  "scope": "Selected local observations from Bloodwork. Timings excluded.",
+  "revision": "23ea8bca0b88211756437a10337c1afa511293f3",
+  "platform": "x86_64-linux",
+  "compilers": [
+    "blood 0.0.23 (#1b505c10, store vintage #ce5d0f30)",
+    "rustc 1.100.1 (20ddd0171 2026-11-25) (built from a source tarball)"
+  ],
+  "comparison": {
+    "run": "1798250018611309544-194612",
+    "fixed": 28,
+    "generated": 100,
+    "seed": 42,
+    "matched": 128,
+    "scenario_017": {
+      "version": 1,
+      "name": "017-simultaneous-failure-and-completion",
+      "drones": 1,
+      "timeout_ms": 5,
+      "max_attempts": 2,
+      "until_ms": 34000000000,
+      "max_events": 100000,
+      "events": [
+        {
+          "at_ms": 0,
+          "kind": "submit",
+          "id": 1,
+          "value": 3
+        },
+        {
+          "at_ms": 3,
+          "kind": "fail",
+          "id": 1,
+          "value": 0
+        },
+        {
+          "at_ms": 3,
+          "kind": "recover",
+          "id": 1,
+          "value": 0
+        }
+      ]
+    },
+    "result_017": {
+      "completions": [
+        {
+          "at_ms": 6,
+          "cause": "complete",
+          "drone": 1,
+          "generation": 2,
+          "order": 1
+        }
+      ],
+      "dispatches": [
+        {
+          "at_ms": 0,
+          "drone": 1,
+          "generation": 1,
+          "order": 1
+        },
+        {
+          "at_ms": 3,
+          "drone": 1,
+          "generation": 2,
+          "order": 1
+        }
+      ],
+      "drones": [
+        {
+          "active": 0,
+          "generation": 2,
+          "id": 1,
+          "status": "idle"
+        }
+      ],
+      "event_count": 7,
+      "failed_attempts": [
+        {
+          "at_ms": 3,
+          "cause": "fail",
+          "drone": 1,
+          "generation": 1,
+          "order": 1
+        }
+      ],
+      "final_ms": 8,
+      "metrics": {
+        "accepted": 1,
+        "active": 0,
+        "attempts": 2,
+        "cancelled": 0,
+        "delivered": 1,
+        "dispatched": 1,
+        "failed": 0,
+        "latency_ms": {
+          "mean": [
+            6,
+            1
+          ],
+          "median": 6,
+          "p95": 6,
+          "p99": 6
+        },
+        "max_queue_depth": 1,
+        "pending": 0,
+        "queue_depth": 0,
+        "retries": 1,
+        "throughput_per_second": [
+          1000,
+          8
+        ],
+        "timeouts": 0,
+        "utilization": [
+          6,
+          8
+        ],
+        "wait_ms": {
+          "mean": [
+            0,
+            1
+          ],
+          "median": 0,
+          "p95": 0,
+          "p99": 0
+        }
+      },
+      "name": "017-simultaneous-failure-and-completion",
+      "orders": [
+        {
+          "accepted_at": 0,
+          "assigned": 0,
+          "attempts": 2,
+          "duration_ms": 3,
+          "ended": 6,
+          "first_dispatch": 0,
+          "id": 1,
+          "sequence": 1,
+          "status": "delivered"
+        }
+      ],
+      "pending": [],
+      "stale": 3,
+      "termination": "exhausted",
+      "trace": [
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 1,
+            "kind": "submit",
+            "value": 3
+          },
+          "outcome": "accepted"
+        },
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 1,
+            "kind": "dispatch",
+            "value": 1
+          },
+          "outcome": "dispatched"
+        },
+        {
+          "event": {
+            "at_ms": 3,
+            "id": 1,
+            "kind": "fail",
+            "value": 0
+          },
+          "outcome": "retry"
+        },
+        {
+          "event": {
+            "at_ms": 3,
+            "id": 1,
+            "kind": "complete",
+            "value": 1
+          },
+          "outcome": "stale"
+        },
+        {
+          "event": {
+            "at_ms": 3,
+            "id": 1,
+            "kind": "recover",
+            "value": 0
+          },
+          "outcome": "idle"
+        },
+        {
+          "event": {
+            "at_ms": 3,
+            "id": 1,
+            "kind": "dispatch",
+            "value": 1
+          },
+          "outcome": "dispatched"
+        },
+        {
+          "event": {
+            "at_ms": 5,
+            "id": 1,
+            "kind": "timeout",
+            "value": 1
+          },
+          "outcome": "stale"
+        },
+        {
+          "event": {
+            "at_ms": 6,
+            "id": 1,
+            "kind": "complete",
+            "value": 2
+          },
+          "outcome": "delivered"
+        },
+        {
+          "event": {
+            "at_ms": 8,
+            "id": 1,
+            "kind": "timeout",
+            "value": 2
+          },
+          "outcome": "stale"
+        }
+      ],
+      "version": 1
+    },
+    "result_026": {
+      "completions": [],
+      "dispatches": [
+        {
+          "at_ms": 0,
+          "drone": 1,
+          "generation": 1,
+          "order": 1
+        },
+        {
+          "at_ms": 0,
+          "drone": 2,
+          "generation": 1,
+          "order": 2
+        }
+      ],
+      "drones": [
+        {
+          "active": 1,
+          "generation": 1,
+          "id": 1,
+          "status": "delivering"
+        },
+        {
+          "active": 2,
+          "generation": 1,
+          "id": 2,
+          "status": "delivering"
+        }
+      ],
+      "event_count": 2,
+      "failed_attempts": [],
+      "final_ms": 1,
+      "metrics": {
+        "accepted": 2,
+        "active": 2,
+        "attempts": 2,
+        "cancelled": 0,
+        "delivered": 0,
+        "dispatched": 2,
+        "failed": 0,
+        "latency_ms": {
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "p99": null
+        },
+        "max_queue_depth": 2,
+        "pending": 2,
+        "queue_depth": 0,
+        "retries": 0,
+        "throughput_per_second": [
+          0,
+          1
+        ],
+        "timeouts": 0,
+        "utilization": [
+          2,
+          2
+        ],
+        "wait_ms": {
+          "mean": [
+            0,
+            2
+          ],
+          "median": 0,
+          "p95": 0,
+          "p99": 0
+        }
+      },
+      "name": "026-in-flight",
+      "orders": [
+        {
+          "accepted_at": 0,
+          "assigned": 1,
+          "attempts": 1,
+          "duration_ms": 3,
+          "ended": null,
+          "first_dispatch": 0,
+          "id": 1,
+          "sequence": 1,
+          "status": "dispatched"
+        },
+        {
+          "accepted_at": 0,
+          "assigned": 2,
+          "attempts": 1,
+          "duration_ms": 3,
+          "ended": null,
+          "first_dispatch": 0,
+          "id": 2,
+          "sequence": 2,
+          "status": "dispatched"
+        }
+      ],
+      "pending": [
+        1,
+        2
+      ],
+      "stale": 0,
+      "termination": "until",
+      "trace": [
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 1,
+            "kind": "submit",
+            "value": 3
+          },
+          "outcome": "accepted"
+        },
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 2,
+            "kind": "submit",
+            "value": 3
+          },
+          "outcome": "accepted"
+        },
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 1,
+            "kind": "dispatch",
+            "value": 1
+          },
+          "outcome": "dispatched"
+        },
+        {
+          "event": {
+            "at_ms": 0,
+            "id": 2,
+            "kind": "dispatch",
+            "value": 2
+          },
+          "outcome": "dispatched"
+        }
+      ],
+      "version": 1
+    }
+  },
+  "model": {
+    "run": "1798250005378207065-193356",
+    "bounds": {
+      "attempts": 2,
+      "drones": 2,
+      "durations_ms": [
+        2,
+        1,
+        1
+      ],
+      "failures": 2,
+      "jobs": 3,
+      "recovery": "next tick"
+    },
+    "counterexamples": [],
+    "exhaustive": true,
+    "max_bfs_depth": 4,
+    "states": 23,
+    "transitions": 25
+  },
+  "probes": {
+    "run": "1798249967908218263-186828",
+    "incremental": {
+      "008-implementation-initial-check": {
+        "rechecked": 5
+      },
+      "008-implementation-no-change-check": {
+        "rechecked": 0
+      },
+      "008-implementation-initial-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-implementation-no-change-test": {
+        "cached": 2,
+        "executed": 0
+      },
+      "008-implementation-edit-check": {
+        "rechecked": 1
+      },
+      "008-implementation-affected-test": {
+        "cached": 1,
+        "executed": 1
+      },
+      "008-interface-initial-check": {
+        "rechecked": 5
+      },
+      "008-interface-no-change-check": {
+        "rechecked": 0
+      },
+      "008-interface-initial-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-interface-no-change-test": {
+        "cached": 2,
+        "executed": 0
+      },
+      "008-interface-edit-check": {
+        "rechecked": 3
+      },
+      "008-interface-affected-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-leaf-initial-check": {
+        "rechecked": 5
+      },
+      "008-leaf-no-change-check": {
+        "rechecked": 0
+      },
+      "008-leaf-initial-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-leaf-no-change-test": {
+        "cached": 2,
+        "executed": 0
+      },
+      "008-leaf-edit-check": {
+        "rechecked": 1
+      },
+      "008-leaf-affected-test": {
+        "cached": 1,
+        "executed": 1
+      },
+      "008-shared-initial-check": {
+        "rechecked": 5
+      },
+      "008-shared-no-change-check": {
+        "rechecked": 0
+      },
+      "008-shared-initial-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-shared-no-change-test": {
+        "cached": 2,
+        "executed": 0
+      },
+      "008-shared-edit-check": {
+        "rechecked": 1
+      },
+      "008-shared-affected-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-test-initial-check": {
+        "rechecked": 5
+      },
+      "008-test-no-change-check": {
+        "rechecked": 0
+      },
+      "008-test-initial-test": {
+        "cached": 0,
+        "executed": 2
+      },
+      "008-test-no-change-test": {
+        "cached": 2,
+        "executed": 0
+      },
+      "008-test-edit-check": {
+        "rechecked": 1
+      },
+      "008-test-affected-test": {
+        "cached": 1,
+        "executed": 1
+      }
+    },
+    "rejections": {
+      "010-type": "type_mismatch",
+      "010-arguments": "argument_arity_mismatch",
+      "010-ownership": "use_after_move",
+      "010-refinement": "contract_violation_static",
+      "010-service": "service_wiring",
+      "010-unknown": "unbound_name",
+      "010-return": "type_mismatch"
+    }
+  }
+}

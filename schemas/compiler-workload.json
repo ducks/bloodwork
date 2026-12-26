@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema",
+    "seed",
+    "topology",
+    "modules",
+    "functions"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "topology": {
+      "enum": [
+        "heart",
+        "capillary",
+        "artery",
+        "circulation",
+        "branching",
+        "diamond",
+        "vascular",
+        "congestion"
+      ]
+    },
+    "modules": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 25001
+    },
+    "functions": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "dependents": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": [
+        "depth",
+        "edges",
+        "nodes",
+        "dependencies",
+        "max_in",
+        "max_out"
+      ]
+    }
+  }
+}

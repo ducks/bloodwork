@@ -1,0 +1,5 @@
+[
+  {"id":"BW-001","name":"Operation Soft Serve","definition":"workloads/icecream/SPEC.md","command":"workloads compare icecream"},
+  {"id":"BW-002","name":"Blood Pressure","definition":"studies/BW-002/study.json","command":"study run BW-002"},
+  {"id":"BW-005","name":"Bad Blood","definition":"experiments/010-error-diagnostics/experiment.json","command":"experiments run 010"}
+]

@@ -1,0 +1,374 @@
+use super::*;
+use std::collections::BTreeSet;
+pub type Files = BTreeMap<String, String>;
+#[derive(Serialize, Clone)]
+pub struct Model {
+    pub schema: u8,
+    pub seed: u64,
+    pub topology: String,
+    pub modules: usize,
+    pub functions: usize,
+    pub edges: Vec<Vec<usize>>,
+    pub dependents: Vec<usize>,
+    pub graph: V,
+}
+fn closure(g: &[Vec<usize>]) -> Vec<usize> {
+    let mut seen = vec![usize::MAX; g.len()];
+    (0..g.len())
+        .map(|i| {
+            let mut count = 0;
+            let mut stack = g[i].clone();
+            while let Some(x) = stack.pop() {
+                if seen[x] != i {
+                    seen[x] = i;
+                    count += 1;
+                    stack.extend(&g[x])
+                }
+            }
+            count
+        })
+        .collect()
+}
+pub fn edges(t: &str, n: usize, mut seed: u64) -> Result<Vec<Vec<usize>>> {
+    let mut g = vec![vec![]; n];
+    for (i, v) in g.iter_mut().enumerate().skip(1) {
+        *v = match t {
+            "capillary" => vec![],
+            "artery" => vec![i - 1],
+            "circulation" => vec![(i - 1) / 2],
+            "heart" => vec![0],
+            "branching" => {
+                if i % 4 == 0 {
+                    vec![]
+                } else {
+                    vec![i - 1]
+                }
+            }
+            "diamond" => match i % 3 {
+                0 => vec![i - 2, i - 1],
+                k => vec![i - k],
+            },
+            "vascular" => {
+                let mut s = BTreeSet::new();
+                for _ in 0..=i % 4 {
+                    seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+                    s.insert((seed >> 32) as usize % i);
+                }
+                s.into_iter().collect()
+            }
+            "congestion" => (i.saturating_sub(8)..i).collect(),
+            _ => bail!("unknown topology"),
+        }
+    }
+    Ok(g)
+}
+impl Model {
+    pub fn new(t: &str, n: usize, f: usize, seed: u64) -> Result<Self> {
+        ensure!(
+            (2..=25001).contains(&n) && (1..=512).contains(&f),
+            "invalid dimensions"
+        );
+        let edges = edges(t, n, seed)?;
+        let mut rev = vec![vec![]; n];
+        let mut depth = vec![0; n];
+        for (i, v) in edges.iter().enumerate() {
+            for &j in v {
+                rev[j].push(i);
+                depth[i] = depth[i].max(depth[j] + 1)
+            }
+        }
+        let count: usize = edges.iter().map(Vec::len).sum();
+        let graph = json!({"nodes":n,"edges":count,"depth":depth.iter().max(),"mean_in":count as f64/n as f64,"mean_out":count as f64/n as f64,"max_in":rev.iter().map(Vec::len).max(),"max_out":edges.iter().map(Vec::len).max(),"dependencies":closure(&edges)});
+        Ok(Self {
+            schema: 1,
+            seed,
+            topology: t.into(),
+            modules: n,
+            functions: f,
+            dependents: closure(&rev),
+            edges,
+            graph,
+        })
+    }
+    pub fn target(&self, key: &str) -> Result<usize> {
+        let n = self.modules;
+        let mut incoming = vec![0; n];
+        for &j in self.edges.iter().flatten() {
+            incoming[j] += 1
+        }
+        Ok(match key {
+            "root" => 0,
+            "leaf" => n - 1,
+            "middle" => n / 2,
+            "random" => self.seed as usize % n,
+            "hub" => incoming
+                .iter()
+                .position(|x| Some(x) == incoming.iter().max())
+                .unwrap(),
+            "low" => incoming.iter().enumerate().min_by_key(|p| p.1).unwrap().0,
+            _ => {
+                let p = key.trim_end_matches('%').parse::<usize>()?;
+                ensure!(p <= 100, "target percentage");
+                (0..n)
+                    .min_by_key(|&i| ((self.dependents[i] + 1) * 100).abs_diff(n * p))
+                    .unwrap()
+            }
+        })
+    }
+    pub fn dot(&self) -> String {
+        let mut s = String::from("digraph pressure {\n");
+        for (i, v) in self.edges.iter().enumerate() {
+            s += &format!("m{i};\n");
+            for j in v {
+                s += &format!("m{i} -> m{j};\n")
+            }
+        }
+        s + "}\n"
+    }
+    pub fn render(
+        &self,
+        lang: &str,
+        edit: &str,
+        target: usize,
+        round: usize,
+    ) -> Result<(Files, V)> {
+        if matches!(edit, "E11" | "E12") {
+            let n = if edit == "E11" {
+                self.modules + 1
+            } else {
+                self.modules - 1
+            };
+            return Self::new(&self.topology, n, self.functions, self.seed)?
+                .render(lang, "E00", 0, 0);
+        }
+        let rust = lang == "rust";
+        let ext = if rust { "rs" } else { "blood" };
+        let sep = if rust { "::" } else { "." };
+        let root = if rust { "crate" } else { "probe" };
+        let semi = if rust { ";" } else { "" };
+        let mut files = Files::new();
+        let mut main = String::new();
+        if rust {
+            files.insert("Cargo.toml".into(),"[package]\nname=\"probe\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[[bin]]\nname=\"probe\"\npath=\"main.rs\"\n[workspace]\n".into());
+            for i in 0..self.modules {
+                main += &format!("mod m{i};\n")
+            }
+            main += "fn main() {\n";
+        } else {
+            files.insert(
+                "package.blood".into(),
+                "Package { name: \"probe\", entry: \"probe.main\" }\n".into(),
+            );
+            main += "namespace probe\npub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {\n";
+        }
+        let mut expected = 0u64;
+        let mut scores = vec![];
+        let mut tests = 0;
+        let tag = |i| if target == i { edit } else { "E00" };
+        let path = |i| format!("{root}{sep}m{i}{sep}");
+        let call = |i| {
+            let p = path(i);
+            let symbol = if tag(i) == "E17" { "compute" } else { "score" };
+            let field = if tag(i) == "E10" { ", extra: 0" } else { "" };
+            let arg = if tag(i) == "E09" { ", 0" } else { "" };
+            let value = if matches!(tag(i), "generic-control" | "E18") {
+                format!("{p}keep({p}OFFSET)")
+            } else {
+                format!("{p}OFFSET")
+            };
+            format!("{p}{symbol}({p}Input {{ value: {value}{field} }}{arg})")
+        };
+        for (i, deps) in self.edges.iter().enumerate() {
+            let e = tag(i);
+            let delta = 1 + round as u64 % 1000;
+            let offset =
+                2 + self.seed.wrapping_add(i as u64) % 191 + if e == "E08" { delta } else { 0 };
+            let bias = 1 + if e == "E05" { delta } else { 0 };
+            let mut s = if rust {
+                String::new()
+            } else {
+                format!("namespace probe.m{i}\n")
+            };
+            s += match e {
+                "E02" => "   \n",
+                "E03" => "// normalize a record\n",
+                "E04" => "/// Input offset\n",
+                _ => "",
+            };
+            s += &format!(
+                "pub const OFFSET: u64 = {offset}{semi}\nconst BIAS: u64 = {bias}{semi}\n"
+            );
+            let extra = if e == "E10" { ", pub extra: u64" } else { "" };
+            s += &format!("pub struct Input {{ pub value: u64{extra} }}\n");
+            if matches!(e, "generic-control" | "E18") {
+                let arg = if rust { "x" } else { "move x" };
+                let body = if e == "E18" {
+                    format!("let saved = {arg}{semi}\n    saved")
+                } else {
+                    "x".to_string()
+                };
+                s += &format!("pub fn keep<T>({arg}: T) -> T {{\n    {body}\n}}\n");
+            }
+            let mut score = offset;
+            for j in 0..self.functions {
+                let factor = 2
+                    + (self.seed % 17 + i as u64 + j as u64) % 13
+                    + if j == 0 && matches!(e, "E06" | "E20") {
+                        delta
+                    } else {
+                        0
+                    };
+                score = (score * factor + bias) % 65521;
+                s += &format!(
+                    "fn step{j}(x: u64) -> u64 {{\n    (x * {factor} + BIAS) % 65521\n}}\n"
+                );
+            }
+            let symbol = if e == "E17" { "compute" } else { "score" };
+            let param = if e == "E09" { ", shift: u64" } else { "" };
+            let field = match e {
+                "E10" => " + input.extra",
+                "E09" => " + shift",
+                _ => "",
+            };
+            s += &format!(
+                "pub fn {symbol}(input: Input{param}) -> u64 {{\n    let x0 = input.value{field}{semi}\n"
+            );
+            for j in 0..self.functions {
+                s += &format!("    let x{} = step{j}(x{j}){semi}\n", j + 1)
+            }
+            let add = if e == "E07" { delta } else { 0 };
+            score += add;
+            let body = match e {
+                "E15" => "\"wrong\"".to_string(),
+                "unknown" => "missing_name".into(),
+                "arity" => "step0()".into(),
+                "mutant" => format!("x{} + 1", self.functions),
+                _ => format!("x{} + {add}", self.functions),
+            };
+            s += &format!("    {body}\n}}\n");
+            scores.push(score);
+            let mut value = score;
+            let mut expr = call(i);
+            for &j in deps {
+                value += scores[j];
+                expr += " + ";
+                expr += &call(j)
+            }
+            s += &format!("pub fn total() -> u64 {{\n    {expr}\n}}\n");
+            expected += value;
+            main += &format!("    let y{i} = {}total(){semi}\n", path(i));
+            for k in 0..=usize::from(e == "E13") {
+                let op = if e == "E14" { " + 1" } else { "" };
+                s += &if rust {
+                    format!(
+                        "#[test]\nfn case{i}_{k}() {{ assert_eq!(total(){op}, {value}u64{op}); }}\n"
+                    )
+                } else {
+                    format!("test \"case{i}_{k}\" {{ assert total(){op} == {value}u64{op} }}\n")
+                };
+                tests += 1;
+            }
+            files.insert(format!("m{i}.{ext}"), s);
+        }
+        let sum = (0..self.modules)
+            .map(|i| format!("y{i}"))
+            .collect::<Vec<_>>()
+            .join(" + ");
+        main += &format!("    let answer = {sum}{semi}\n");
+        main += if rust {
+            "    println!(\"{answer}\");\n}\n"
+        } else {
+            "    std.sys.Stdio.write_out(std.json.encode(answer))?\n}\n"
+        };
+        files.insert(format!("main.{ext}"), main);
+        let lines: usize = files
+            .iter()
+            .filter(|(p, _)| p.starts_with('m'))
+            .map(|(_, s)| s.lines().count())
+            .sum();
+        Ok((
+            files,
+            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules,"functions":self.modules*(self.functions+2)+1+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
+        ))
+    }
+}
+pub fn hashes(files: &Files) -> Files {
+    files.iter().map(|(k, v)| (k.clone(), hash(v))).collect()
+}
+pub fn apply(dir: &Path, before: &Files, after: &Files) -> Result<V> {
+    fs::create_dir_all(dir)?;
+    let mut changes = json!({});
+    for name in before.keys().chain(after.keys()).collect::<BTreeSet<_>>() {
+        if before.get(name) == after.get(name) {
+            continue;
+        }
+        let p = dir.join(name);
+        ensure!(!p.is_symlink(), "unexpected symlink");
+        if let Some(text) = after.get(name) {
+            fs::write(p, text)?
+        } else {
+            fs::remove_file(p)?
+        }
+        changes[name] =
+            json!({"before":before.get(name).map(hash),"after":after.get(name).map(hash)});
+    }
+    Ok(changes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn graph_contract() {
+        for t in strings(&registry().unwrap()["topologies"]) {
+            let m = Model::new(t, 40, 4, 42).unwrap();
+            assert_eq!(m.edges.len(), 40);
+            for (i, v) in m.edges.iter().enumerate() {
+                assert!(v.len() <= 8 && v.iter().all(|j| *j < i))
+            }
+            assert_eq!(m.edges, edges(t, 40, 42).unwrap());
+            assert_eq!(
+                m.dependents.iter().sum::<usize>(),
+                m.graph["dependencies"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| v.as_u64().unwrap() as usize)
+                    .sum::<usize>()
+            );
+        }
+        assert_ne!(
+            edges("vascular", 20, 1).unwrap(),
+            edges("vascular", 20, 2).unwrap()
+        );
+        assert!(Model::new("heart", 1, 2, 42).is_err());
+        assert!(Model::new("cycle", 5, 2, 42).is_err());
+    }
+    #[test]
+    fn revisions() {
+        let m = Model::new("heart", 4, 2, 42).unwrap();
+        assert_eq!(m.target("hub").unwrap(), 0);
+        assert_eq!(m.dependents, [3, 0, 0, 0]);
+        for lang in ["rust", "blood"] {
+            let (base, info) = m.render(lang, "E00", 0, 0).unwrap();
+            assert_eq!(info["expected"], 41120);
+            let tmp = tempfile::tempdir().unwrap();
+            apply(tmp.path(), &Files::new(), &base).unwrap();
+            for id in 0..=17 {
+                let edit = format!("E{id:02}");
+                let (new, v) = m.render(lang, &edit, 0, 1).unwrap();
+                assert_eq!(new, m.render(lang, &edit, 0, 1).unwrap().0);
+                assert_eq!(base == new, matches!(id, 0 | 1 | 16));
+                assert_eq!(
+                    v["expected"],
+                    m.render(if lang == "rust" { "blood" } else { "rust" }, &edit, 0, 1)
+                        .unwrap()
+                        .1["expected"]
+                );
+                apply(tmp.path(), &base, &new).unwrap();
+                apply(tmp.path(), &new, &base).unwrap();
+                assert_eq!(lab::manifest(tmp.path()).unwrap(), json!(hashes(&base)));
+            }
+        }
+    }
+}

@@ -24,3 +24,9 @@ Investigate the cost of correctness. No result is owed to any language.
   Preserve unknowns and label simulated evaluations. Never execute untrusted
   submissions in this harness. Never send external messages or push without
   explicit permission. Use git merge --no-ff when merging.
+
+BW-002 uses studies/BW-002/study.json and src/pressure. Run make pressure-demo
+and make pressure-export before changing the generator or report. Validate
+the export with python3 scripts/validate-pressure.py. Keep TMPDIR outside
+checkouts. Record changed measurement semantics and invalidate affected
+comparisons. Never combine failures, warmups and measured durations.
