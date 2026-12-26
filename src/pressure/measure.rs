@@ -324,7 +324,12 @@ fn verdict(row: &mut V, lang: &str, s: Step, info: &V, soft: bool) -> Result<boo
                     && outcomes.len() as u64 == expected
                     && outcomes.get(named) == Some(&!broken)
                     && (0..expected - 1).all(|i| {
-                        outcomes.get(format!("probe.m{i}.case{i}_0").as_str()) == Some(&true)
+                        let name = if info["test_groups"].is_number() {
+                            format!("probe.batch{i}")
+                        } else {
+                            format!("probe.m{i}.case{i}_0")
+                        };
+                        outcomes.get(name.as_str()) == Some(&true)
                     })
                     && executed + cached == expected
                     && passed + failed == expected
@@ -442,7 +447,7 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
                 } else {
                     edit
                 };
-                m.render(lang, revision_edit, target, round)?
+                m.render_grouped(lang, revision_edit, target, round, a.pressure.test_groups)?
             };
             let h = hashes(&current);
             last_revision = revision;

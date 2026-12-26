@@ -137,3 +137,6 @@ REMEMBERING.md follows the same failure for 50 unchanged retries and
 reports when upstream overtook the patch on CPU and elapsed time.
 
 SCALING.md repeats the crossover study with 4, 16, 48 and 96 modules.
+
+FACTORS.md varies module count and test grouping independently while
+keeping all 96 arithmetic assertions and their expected values fixed.
