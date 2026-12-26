@@ -447,7 +447,14 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
                 } else {
                     edit
                 };
-                m.render_grouped(lang, revision_edit, target, round, a.pressure.test_groups)?
+                m.render_grouped(
+                    lang,
+                    revision_edit,
+                    target,
+                    round,
+                    a.pressure.test_groups,
+                    a.pressure.enum_users,
+                )?
             };
             let h = hashes(&current);
             last_revision = revision;

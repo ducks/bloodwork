@@ -134,7 +134,7 @@ impl Model {
         target: usize,
         round: usize,
     ) -> Result<(Files, V)> {
-        self.render_grouped(lang, edit, target, round, None)
+        self.render_grouped(lang, edit, target, round, None, None)
     }
     pub fn render_grouped(
         &self,
@@ -143,7 +143,14 @@ impl Model {
         target: usize,
         round: usize,
         groups: Option<usize>,
+        enum_users: Option<u16>,
     ) -> Result<(Files, V)> {
+        if let Some(count) = enum_users {
+            ensure!(
+                self.modules == 96 && groups == Some(96) && (1..=96).contains(&count),
+                "invalid enum user count"
+            );
+        }
         if let Some(g) = groups {
             ensure!(
                 matches!(edit, "ordered" | "reverse")
@@ -257,6 +264,9 @@ impl Model {
                 s += &format!(
                     "@derive(std.Eq, std.Ord, Copy)\npub enum Adjustment {{ {variants} }}\npriv fn fixed_first() -> bool {{\n    std.Ord.cmp(Adjustment.Fixed, Adjustment.Double) is .{cmp}\n}}\ntest \"fixed priority\" {{ assert fixed_first() }}\n"
                 );
+                if enum_users.is_some() {
+                    s += "@derive(std.Eq, std.Ord, Copy)\npub enum Allocation { Fixed, Double }\n";
+                }
                 tests += 1;
             }
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
@@ -284,9 +294,15 @@ impl Model {
                     };
                 score = (score * factor + bias) % 65521;
                 if enum_docs && j == 0 {
-                    // The hub's public enum is consumed in every arithmetic module.
+                    // 37 is coprime to 96. Spread each nested subset across the
+                    // project while keeping the same two hub definitions.
+                    let mode = if enum_users.is_some_and(|n| i * 37 % 96 >= usize::from(n)) {
+                        "Allocation"
+                    } else {
+                        "Adjustment"
+                    };
                     s += &format!(
-                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.Adjustment.Fixed }} else {{ probe.m0.Adjustment.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
+                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.{mode}.Fixed }} else {{ probe.m0.{mode}.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
                     );
                     if offset % 2 == 1 {
                         score = (score + 1) % 65521;
@@ -392,6 +408,16 @@ impl Model {
             metrics["score_assertions"] = json!(96);
             metrics["backend_version"] = json!(2);
         }
+        if let Some(n) = enum_users {
+            metrics["backend_version"] = json!(3);
+            metrics["types"] = json!(self.modules + 2);
+            metrics["enum_users"] = json!(n);
+            metrics["enum_user_modules"] = json!(
+                (0..self.modules)
+                    .filter(|i| i * 37 % 96 < usize::from(n))
+                    .collect::<Vec<_>>()
+            );
+        }
         Ok((files, metrics))
     }
 }
@@ -448,6 +474,40 @@ mod tests {
         assert!(Model::new("cycle", 5, 2, 42).is_err());
     }
     #[test]
+    fn fanout_changes_only_the_referenced_enum() {
+        let m = Model::new("heart", 96, 4, 42).unwrap();
+        let mut normalized = None;
+        for n in [1, 16, 48, 96] {
+            let render = |edit| {
+                m.render_grouped("blood", edit, 0, 0, Some(96), Some(n))
+                    .unwrap()
+            };
+            let (mut files, metrics) = render("ordered");
+            assert_eq!(metrics["tests"], 97);
+            assert_eq!(metrics["types"], 98);
+            let (reversed, after) = render("reverse");
+            assert_eq!(metrics, after);
+            let mut expected = files.clone();
+            let hub = expected.get_mut("m0.blood").unwrap();
+            *hub = hub.replace(
+                "enum Adjustment { Fixed, Double }",
+                "enum Adjustment { Double, Fixed }",
+            );
+            assert_eq!(expected, reversed);
+            let mut users = 0;
+            for i in 0..96 {
+                let src = files.get_mut(&format!("m{i}.blood")).unwrap();
+                let uses = src.matches("probe.m0.Adjustment.").count();
+                users += usize::from(uses == 2);
+                assert_eq!(uses + src.matches("probe.m0.Allocation.").count(), 2);
+                *src = src.replace("probe.m0.Allocation.", "probe.m0.Adjustment.");
+            }
+            assert_eq!(users, usize::from(n));
+            assert_eq!(&files, normalized.get_or_insert_with(|| files.clone()));
+        }
+    }
+
+    #[test]
     fn grouping_preserves_inputs_and_expected_scores() {
         let mut reference = None;
         for n in [4, 96] {
@@ -455,11 +515,11 @@ mod tests {
             let mut same_source = None;
             for groups in [4, 96] {
                 let (mut files, info) = model
-                    .render_grouped("blood", "ordered", 0, 0, Some(groups))
+                    .render_grouped("blood", "ordered", 0, 0, Some(groups), None)
                     .unwrap();
                 assert_eq!(info["tests"], groups + 1);
                 let (reversed, _) = model
-                    .render_grouped("blood", "reverse", 0, 0, Some(groups))
+                    .render_grouped("blood", "reverse", 0, 0, Some(groups), None)
                     .unwrap();
                 let mut expected = files.clone();
                 let hub = expected.get_mut("m0.blood").unwrap();

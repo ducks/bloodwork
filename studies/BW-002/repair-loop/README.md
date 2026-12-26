@@ -140,3 +140,5 @@ SCALING.md repeats the crossover study with 4, 16, 48 and 96 modules.
 
 FACTORS.md varies module count and test grouping independently while
 keeping all 96 arithmetic assertions and their expected values fixed.
+
+[FANOUT.md](FANOUT.md) varies the number of enum users at a fixed project size and compares query counters with test reuse.

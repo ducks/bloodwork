@@ -64,6 +64,10 @@ pub struct Options {
     #[arg(long)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     test_groups: Option<usize>,
+    /// Arithmetic modules reading the reordered enum in the 96-module grouped fixture.
+    #[arg(long, value_parser=clap::value_parser!(u16).range(1..=96))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enum_users: Option<u16>,
     /// Capture Blood query profiling on stderr in a separate instrumented run.
     #[arg(long)]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -213,6 +217,10 @@ fn plan(a: &mut Args) -> Result<V> {
     ensure!(
         o.retries.is_none() || exp == "repair-loop",
         "--retries requires --experiment repair-loop"
+    );
+    ensure!(
+        o.enum_users.is_none() || (n == 96 && o.test_groups == Some(96)),
+        "--enum-users requires --modules 96 --test-groups 96"
     );
     if let Some(groups) = o.test_groups {
         ensure!(
@@ -454,6 +462,7 @@ fn generate(a: &Args, p: &V) -> Result<()> {
             target,
             1,
             a.pressure.test_groups,
+            a.pressure.enum_users,
         )?;
         apply(&base.join(l), &Files::new(), &files)?;
         info["hashes"] = json!(hashes(&files));
