@@ -24,8 +24,12 @@ with the inner compiler, BLOOD_STD_STORE set and BLOOD_CC unset, then
 blood build -o app in experiments/001-hello-world and readelf -l app.
 Explicit wrapped Nix Clang restored PT_INTERP. For wasm32 the same
 wrapper injected -fzero-call-used-regs=used-gpr, which Clang rejected.
-The outer wrapper selects unwrapped Clang for wasm32 arguments. wasm-ld
-comes from LLD. BW-009 targets wasm32-wasip1, imports WASI stdio and
+The outer wrapper selects unwrapped Clang for wasm32 arguments and sets
+BLOOD_WASM_LD to the pinned LLD executable. Blood 0.0.23 prefers a versioned
+wasm-ld-18 on the host over the unversioned wasm-ld in the shell. On the
+Ubuntu runner this caused LLVM 18 to reject LLVM 23 bitcode with “Invalid
+attribute group entry”. The wasi flake check puts a failing wasm-ld-18 on
+PATH and requires a successful release link. Experiment 009 targets wasm32-wasip1, imports WASI stdio and
 runs on Wasmtime. A browser would need WASI bindings or another ABI.
 
 The local Wasmtime source build exceeded temporary disk capacity.
