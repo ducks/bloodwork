@@ -1,0 +1,13 @@
+namespace probe
+
+pub fn red_first() -> bool {
+    std.Ord.cmp(Color.Red(9), Color.Blue(1)) is .Less
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    if red_first() {
+        std.sys.Stdio.write_out("red\n")?
+    } else {
+        std.sys.Stdio.write_out("blue\n")?
+    }
+}

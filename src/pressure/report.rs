@@ -46,12 +46,42 @@ pub fn markdown(d: &V) -> String {
         text(&env["tools"]["blood"]),
         text(&env["tools"]["rustc"])
     );
+    if o["query_profile"] == true {
+        s += "Instrumented Blood run with BLOOD_QUERY_PROFILE=1. Inspect stderr in measurements.jsonl. Keep these durations separate from ordinary measurements.\n\n";
+    }
     let rows = d["observations"].as_array().unwrap();
     let analysis = analysis::findings(d);
     let waits = analysis["session"].as_array().unwrap();
     let mut latest = BTreeMap::new();
     for w in waits {
         latest.insert((text(&w["pair"]), text(&w["language"])), w);
+    }
+    for (lang, result) in analysis["comments"].as_object().unwrap() {
+        let stats = &result["delta_ns"];
+        s += &format!(
+            "## Matched comments · {lang}\n\nE04 replaced one space in E21 with a slash before OFFSET. Across {} complete blocks the median paired difference (E04 minus E21) was {:+.3} ms. E04 took longer in {} blocks. See findings.json for individual differences and reported recheck counts.\n\n",
+            stats["n"],
+            stats["median"].as_f64().unwrap() / 1e6,
+            result["triple_slower"]
+        );
+    }
+    if let Some(groups) = analysis["revisions"].as_object() {
+        s += "## Revising existing comments\n\nOnly the final letter in Adjustment A changes. Marker differences subtract ordinary from triple-slash checks. Visibility differences subtract private from public. Interaction subtracts the private marker difference from the public one. Values are medians of complete within-block differences.\n\n";
+        if groups.is_empty() {
+            s += "No complete blocks.\n\n";
+        }
+        for (language, group) in groups {
+            s += &format!("### {language}\n\n| Contrast | Blocks | Median ms |\n|---|---:|---:|\n");
+            for (name, stats) in group["stats_ns"].as_object().unwrap() {
+                s += &format!(
+                    "| {} | {} | {:+.3} |\n",
+                    name.replace('_', " "),
+                    stats["n"],
+                    stats["median"].as_f64().unwrap() / 1e6
+                );
+            }
+            s += "\n";
+        }
     }
     s += "## Observations\n\n";
     for r in rows
@@ -76,6 +106,32 @@ pub fn markdown(d: &V) -> String {
     for kind in kinds {
         let mut seen = std::collections::BTreeSet::new();
         s += &format!("## {kind}\n\n");
+        if kind == "repair-loop" {
+            if o["prime_check"] == true && o["experiment"] == "repair-loop" {
+                s += "A successful check seals the initial revision before the priming test. Both setup commands are excluded from the prefixes.\n\n";
+            }
+            s += "The developer retries the same failing revision. Defensive runs check once before the same tests. The scripted agent tries an incorrect then a correct repair. Control applies the correct edit immediately. The initial successful test primes each cache. Prefixes exclude priming and include the extra check. Positive paired savings favor checking first.\n\n";
+            if let Some(stats) = analysis["repair_loop"]["statistics"]
+                .as_array()
+                .filter(|a| !a.is_empty())
+            {
+                s += "| Tests | Blocks | Direct median ms | Check first median ms | Median paired saving ms |\n|---:|---:|---:|---:|---:|\n";
+                for row in stats {
+                    let ms = |key: &str| row[key]["median"].as_f64().unwrap() / 1e6;
+                    s += &format!(
+                        "| {} | {} | {:.2} | {:.2} | {:+.2} |\n",
+                        row["attempts"],
+                        row["saving_ns"]["n"],
+                        ms("direct_ns"),
+                        ms("checked_ns"),
+                        ms("saving_ns")
+                    );
+                }
+                s += "\n";
+            } else {
+                s += "No complete matched blocks.\n\n";
+            }
+        }
         if kind == "cost" {
             for ((pair, l), w) in &latest {
                 s += &format!(
@@ -91,10 +147,12 @@ pub fn markdown(d: &V) -> String {
             continue;
         }
         let mut table = String::new();
-        for r in rows
-            .iter()
-            .filter(|r| eligible(r) && r["kind"] == kind && r["cache"] != "validation")
-        {
+        for r in rows.iter().filter(|r| {
+            eligible(r)
+                && (r["kind"] == kind
+                    || (kind == "repair-loop" && text(&r["kind"]).starts_with("repair-")))
+                && r["cache"] != "validation"
+        }) {
             let name = text(&r["name"]);
             if !seen.insert(name) {
                 continue;
@@ -171,7 +229,11 @@ fn export(a: &Args, d: &V) -> Result<PathBuf> {
     write(out.join("summary.json"), &d["summary"])?;
     write(out.join("workloads.json"), &json!(models))?;
     fs::write(out.join("report.md"), markdown(d))?;
-    for name in ["claims.json", "METHODOLOGY.md", "HYPOTHESES.md"] {
+    let mut documents = vec!["claims.json", "METHODOLOGY.md", "HYPOTHESES.md"];
+    if rows.iter().any(|r| r["kind"] == "revisions") {
+        documents.push("REVISIONS.md");
+    }
+    for name in documents {
         let expected = &d["metadata"]["inputs"][format!("{ROOT}/{name}")];
         let candidates = [
             bundle.join(name),
@@ -210,7 +272,10 @@ pub fn display_study(a: &Args, d: &V) -> Result<bool> {
             ensure!(
                 f["paired_observations"]
                     .as_array()
-                    .is_some_and(|v| !v.is_empty()),
+                    .is_some_and(|v| !v.is_empty())
+                    || f["repair_loop"]["blocks"]
+                        .as_array()
+                        .is_some_and(|v| !v.is_empty()),
                 "no valid pairs"
             );
             println!("{f}")

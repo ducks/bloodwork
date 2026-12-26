@@ -1,0 +1,90 @@
+diff --git a/compiler/drive/session/edit.blood b/compiler/drive/session/edit.blood
+index 62d9328..5bdc95b 100644
+--- a/compiler/drive/session/edit.blood
++++ b/compiler/drive/session/edit.blood
+@@ -1166,18 +1166,45 @@ priv fn checkout_edit_try_bind(
+     }
+ }
+ 
++/// Test whether only the order of public unit variants changed. The
++/// candidate update retains its actual order for tag-sensitive queries.
++/// Never authorize an edit using just the number of reserved names.
++priv fn checkout_unit_permutation(old: blood.query.MemberInput, next: blood.query.MemberInput) -> bool {
++    let before = blood.ingest.hydrate_slot_def(old.form, old.targets) ?? return false
++    let after = blood.ingest.hydrate_slot_def(next.form, next.targets) ?? return false
++    let .Enum { variants: prior, .. } = before.kind else { return false }
++    let .Enum { origin, type_params, ownership, variants, repr, align, attrs } = after.kind else { return false }
++    if prior.len() != variants.len() || type_params.len() != 0 { return false }
++    let names = Set.new<str>()
++    for v in prior {
++        if v.private || v.fields.len() != 0 || v.attrs.len() != 0 || !names.insert(v.name.clone()) { return false }
++    }
++    for v in variants {
++        if v.private || v.fields.len() != 0 || v.attrs.len() != 0 || !names.remove(v.name) { return false }
++    }
++    let normalized = after.clone()
++    normalized.kind = .Enum { origin, type_params: type_params.clone(), ownership, variants: prior.clone(), repr, align, attrs: attrs.clone() }
++    let old_bytes = blood.codec.encode(before) ?? return false
++    let normalized_bytes = blood.codec.encode(normalized) ?? return false
++    normalized_bytes == old_bytes
++}
++
+ /// An enum's reserved names can change on a variant edit. Admit only edits
+ /// that reproduce the previous indexed form byte for byte after restoring
+-/// the old top-level documentation. No new, removed or redirected slots.
+-priv fn checkout_enum_docs_only(
++/// the old top-level documentation or a verified unit permutation. No new, removed or redirected slots.
++priv fn checkout_enum_stable_names(
+     prior: blood_core.DefContent, admitted: blood.query.MemberInput,
+     body: blood_core.DefDraft, slots: Vec<blood_core.DefId>,
+ ) -> bool {
+     if slots.len() != body.slots.len() || slots != prior.slots { return false }
+     let content = blood_core.DefContent { form: body.form.clone(), slots: slots.clone() }
+     let next = blood.query.decode_form(admitted.name.clone(), content) ?? return false
+-    if next.sidecar.docs == admitted.sidecar.docs { return false }
+-    next.sidecar.docs = admitted.sidecar.docs.clone()
++    if next.sidecar.docs != admitted.sidecar.docs {
++        next.sidecar.docs = admitted.sidecar.docs.clone()
++    } else {
++        if !checkout_unit_permutation(admitted, next) { return false }
++        next.form = admitted.form.clone()
++    }
+     let payload = blood.query.encode_form(next.visibility, next.trust, next.batch, next.form, next.sidecar) ?? return false
+     let (_, buckets) = blood.store_v2.form_buckets(body.form.view_of()) ?? return false
+     let normalized = blood.store_v2.indexed_form(move payload, move buckets) ?? return false
+@@ -1308,7 +1335,7 @@ priv fn checkout_edit_build_draft(
+         // rebuilding the catalog. Adding or removing `@derive`, or changing a derived struct's
+         // type parameters, still adds, removes, or mutates an `.Impl` stub and falls back.
+         if !(tag is .Some(.Fn | .Test | .Const | .Struct)) &&
+-            !(tag is .Some(.Enum) && checkout_enum_docs_only(prior, admitted, body, slots)) {
++            !(tag is .Some(.Enum) && checkout_enum_stable_names(prior, admitted, body, slots)) {
+             fallback = blood.drive_core.QueryFallback.NonFnEdit
+             return .None
+         }
+diff --git a/compiler/drive/session/edit_tests.blood b/compiler/drive/session/edit_tests.blood
+index e73aba1..a91ea07 100644
+--- a/compiler/drive/session/edit_tests.blood
++++ b/compiler/drive/session/edit_tests.blood
+@@ -1626,6 +1626,22 @@ test "checkout_edit admits enum documentation but restages variant changes" {
+         let fresh = blood.store_v2.recover_tip(k2_store_dir("$dir/clean"))?.current()
+         assert before.image != updated.image
+         assert updated.image == fresh.image && updated.indexes == fresh.indexes
++        qv2e_write(defs, "namespace probe\n/// Colors B\npub enum Color { Blue, Red }\n")?
++        let permutation = qv2_test_profile()
++        assert qv2_run(inv, root, mut lib, id, mut permutation)?.code == 0
++        if warm { assert permutation.stats[full].calls == 0 }
++        assert qv2_run(qv2e_check_inv("$dir/reordered"), root, mut lib, id, mut off)?.code == 0
++        let reordered = blood.store_v2.recover_tip(k2_store_dir(db))?.current()
++        let clean_order = blood.store_v2.recover_tip(k2_store_dir("$dir/reordered"))?.current()
++        assert updated.image != reordered.image
++        assert reordered.image == clean_order.image && reordered.indexes == clean_order.indexes
++        qv2e_write(defs, "namespace probe\n/// Colors B\npub enum Color { Blue, Green }\n")?
++        let rename = qv2_test_profile()
++        let rejected = qv2_run(inv, root, mut lib, id, mut rename)?
++        let cold_rename = qv2_run(qv2e_check_inv("$dir/renamed"), root, mut lib, id, mut off)?
++        assert rejected.code != 0 && rejected.code == cold_rename.code
++        assert rejected.text == cold_rename.text && rejected.text.contains("Red")
++        if warm { assert rename.stats[full].calls == 1 }
+         qv2e_write(defs, "namespace probe\n/// Colors C\npub enum Color { Red, Blue, Green }\n")?
+         let variants = qv2_test_profile()
+         let edited = qv2_run(inv, root, mut lib, id, mut variants)?

@@ -231,3 +231,14 @@ code { font-family: 'Liberation Mono',monospace; }
 }
 .delivery-heading { display: flow-root; }
 .delivery-heading img { float: right; width: min(22%, 280px); margin-left: 1em; }
+
+.notes { border-bottom: 2px solid; }
+.notes h2 { margin: 0 0 1em; }
+.note h1 { text-wrap: balance; }
+.note time { white-space: nowrap; }
+.note + .sheet table, .measurements { font-variant-numeric: tabular-nums; }
+.sheet code { overflow-wrap: anywhere; }
+.measurements th + th, .measurements td { padding-left: .45em; }
+@media (max-width: 410px) {
+    .measurements { font-size: .88em; }
+}

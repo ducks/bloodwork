@@ -1,0 +1,3262 @@
+{
+  "schema": 1,
+  "sessions": [
+    {
+      "id": "1798301343421473131-1659643",
+      "compiler_hash": "4fbe73c4da9e5547df424176903e1815574f0271743da149c53ee05c641a7e64",
+      "blocks": [
+        {
+          "developer": {
+            "prime_ns": 8232179690,
+            "commands_ns": [
+              6868835338,
+              5299091649,
+              5137344487
+            ],
+            "total_ns": 17305271474,
+            "cpu_ns": 25625923000,
+            "peak_rss_bytes": 524132352,
+            "cache_delta_bytes": 3485696
+          },
+          "defensive": {
+            "prime_ns": 8524498425,
+            "commands_ns": [
+              6594443121,
+              5244839773,
+              2273697385,
+              2084298143
+            ],
+            "total_ns": 16197278422,
+            "cpu_ns": 23785450000,
+            "peak_rss_bytes": 408485888,
+            "cache_delta_bytes": 57761792
+          },
+          "agent": {
+            "prime_ns": 15506943837,
+            "commands_ns": [
+              10742095206,
+              7212867259,
+              7885934693
+            ],
+            "total_ns": 25840897158,
+            "cpu_ns": 33519750000,
+            "peak_rss_bytes": 521175040,
+            "cache_delta_bytes": 3555328
+          },
+          "control": {
+            "prime_ns": 10890782598,
+            "commands_ns": [
+              8597465787,
+              51139864,
+              59564156
+            ],
+            "total_ns": 8708169807,
+            "cpu_ns": 13278114000,
+            "peak_rss_bytes": 520323072,
+            "cache_delta_bytes": 3481600
+          }
+        },
+        {
+          "developer": {
+            "prime_ns": 12972172412,
+            "commands_ns": [
+              8114406982,
+              8228917060,
+              8406393381
+            ],
+            "total_ns": 24749717423,
+            "cpu_ns": 32333532000,
+            "peak_rss_bytes": 522174464,
+            "cache_delta_bytes": 3481600
+          },
+          "defensive": {
+            "prime_ns": 12209321271,
+            "commands_ns": [
+              7864638456,
+              5991820516,
+              2369307798,
+              2445873364
+            ],
+            "total_ns": 18671640134,
+            "cpu_ns": 25775284000,
+            "peak_rss_bytes": 401195008,
+            "cache_delta_bytes": 57761792
+          },
+          "agent": {
+            "prime_ns": 13917258305,
+            "commands_ns": [
+              10429627074,
+              7725137359,
+              9049367270
+            ],
+            "total_ns": 27204131703,
+            "cpu_ns": 34207544000,
+            "peak_rss_bytes": 520974336,
+            "cache_delta_bytes": 3563520
+          },
+          "control": {
+            "prime_ns": 12812522301,
+            "commands_ns": [
+              15267556767,
+              290592169,
+              311989716
+            ],
+            "total_ns": 15870138652,
+            "cpu_ns": 16417524000,
+            "peak_rss_bytes": 519483392,
+            "cache_delta_bytes": 3485696
+          }
+        }
+      ],
+      "arm": "control",
+      "binary_sha256": "107c8d45b6668d6c6704e4be6dc64ebdc92c421910a105f92e1791fd3f06bf6c",
+      "observations": [
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 8232179690,
+          "user_ns": 13966679000,
+          "system_ns": 1398149000,
+          "peak_rss_bytes": 385388544,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6868835338,
+          "user_ns": 10530292000,
+          "system_ns": 1167547000,
+          "peak_rss_bytes": 523124736,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5299091649,
+          "user_ns": 6670785000,
+          "system_ns": 335458000,
+          "peak_rss_bytes": 520933376,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5137344487,
+          "user_ns": 6606029000,
+          "system_ns": 315812000,
+          "peak_rss_bytes": 524132352,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 8524498425,
+          "user_ns": 14372252000,
+          "system_ns": 1446338000,
+          "peak_rss_bytes": 373813248,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 6594443121,
+          "user_ns": 9601924000,
+          "system_ns": 361922000,
+          "peak_rss_bytes": 408485888,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5244839773,
+          "user_ns": 7680617000,
+          "system_ns": 1365609000,
+          "peak_rss_bytes": 305696768,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2273697385,
+          "user_ns": 2234698000,
+          "system_ns": 217439000,
+          "peak_rss_bytes": 236060672,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2084298143,
+          "user_ns": 2141299000,
+          "system_ns": 181942000,
+          "peak_rss_bytes": 236453888,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 10890782598,
+          "user_ns": 17240967000,
+          "system_ns": 1813356000,
+          "peak_rss_bytes": 389111808,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 8597465787,
+          "user_ns": 11764437000,
+          "system_ns": 1395208000,
+          "peak_rss_bytes": 520323072,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 51139864,
+          "user_ns": 24084000,
+          "system_ns": 30857000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 59564156,
+          "user_ns": 26207000,
+          "system_ns": 37321000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 15506943837,
+          "user_ns": 19091676000,
+          "system_ns": 1854174000,
+          "peak_rss_bytes": 385216512,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 10742095206,
+          "user_ns": 13518623000,
+          "system_ns": 1573907000,
+          "peak_rss_bytes": 521175040,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 7212867259,
+          "user_ns": 8583432000,
+          "system_ns": 434870000,
+          "peak_rss_bytes": 520253440,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 7885934693,
+          "user_ns": 8950287000,
+          "system_ns": 458631000,
+          "peak_rss_bytes": 520699904,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12209321271,
+          "user_ns": 18256012000,
+          "system_ns": 1869728000,
+          "peak_rss_bytes": 383565824,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 7864638456,
+          "user_ns": 10818320000,
+          "system_ns": 325680000,
+          "peak_rss_bytes": 401195008,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5991820516,
+          "user_ns": 8163835000,
+          "system_ns": 1389714000,
+          "peak_rss_bytes": 301838336,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2369307798,
+          "user_ns": 2338577000,
+          "system_ns": 200301000,
+          "peak_rss_bytes": 235798528,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2445873364,
+          "user_ns": 2332872000,
+          "system_ns": 205985000,
+          "peak_rss_bytes": 235872256,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 13917258305,
+          "user_ns": 18996765000,
+          "system_ns": 1839176000,
+          "peak_rss_bytes": 385974272,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 10429627074,
+          "user_ns": 13430107000,
+          "system_ns": 1608662000,
+          "peak_rss_bytes": 519241728,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 7725137359,
+          "user_ns": 9055585000,
+          "system_ns": 437448000,
+          "peak_rss_bytes": 520974336,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 9049367270,
+          "user_ns": 9102796000,
+          "system_ns": 572946000,
+          "peak_rss_bytes": 518770688,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12972172412,
+          "user_ns": 18710683000,
+          "system_ns": 1848093000,
+          "peak_rss_bytes": 385261568,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8114406982,
+          "user_ns": 12038560000,
+          "system_ns": 1362191000,
+          "peak_rss_bytes": 522174464,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8228917060,
+          "user_ns": 8954645000,
+          "system_ns": 475570000,
+          "peak_rss_bytes": 519548928,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8406393381,
+          "user_ns": 9052622000,
+          "system_ns": 449944000,
+          "peak_rss_bytes": 520015872,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12812522301,
+          "user_ns": 18603546000,
+          "system_ns": 1869094000,
+          "peak_rss_bytes": 381095936,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 15267556767,
+          "user_ns": 14523652000,
+          "system_ns": 1716217000,
+          "peak_rss_bytes": 519483392,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 290592169,
+          "user_ns": 51603000,
+          "system_ns": 44037000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 311989716,
+          "user_ns": 37035000,
+          "system_ns": 44980000,
+          "peak_rss_bytes": 62783488,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "1798301598681188351-1685882",
+      "compiler_hash": "9137d35592ff651253c9a712f8e1e2dbbb997e4fe2004cf7e0afd9a27e192d56",
+      "blocks": [
+        {
+          "developer": {
+            "prime_ns": 12424828399,
+            "commands_ns": [
+              8421852249,
+              6795026396,
+              6693351445
+            ],
+            "total_ns": 21910230090,
+            "cpu_ns": 19105050000,
+            "peak_rss_bytes": 331255808,
+            "cache_delta_bytes": 3477504
+          },
+          "defensive": {
+            "prime_ns": 28405665041,
+            "commands_ns": [
+              9366377950,
+              6681632383,
+              2764162169,
+              2931100543
+            ],
+            "total_ns": 21743273045,
+            "cpu_ns": 21645980000,
+            "peak_rss_bytes": 304205824,
+            "cache_delta_bytes": 57765888
+          },
+          "agent": {
+            "prime_ns": 11558292350,
+            "commands_ns": [
+              7631802386,
+              4535563116,
+              7755346084
+            ],
+            "total_ns": 19922711586,
+            "cpu_ns": 19483205000,
+            "peak_rss_bytes": 331640832,
+            "cache_delta_bytes": 3563520
+          },
+          "control": {
+            "prime_ns": 12660227454,
+            "commands_ns": [
+              4231419637,
+              51334279,
+              55625901
+            ],
+            "total_ns": 4338379817,
+            "cpu_ns": 8381996000,
+            "peak_rss_bytes": 330240000,
+            "cache_delta_bytes": 3481600
+          }
+        },
+        {
+          "developer": {
+            "prime_ns": 10151239300,
+            "commands_ns": [
+              4064148099,
+              3209282388,
+              3179781795
+            ],
+            "total_ns": 10453212282,
+            "cpu_ns": 15933431000,
+            "peak_rss_bytes": 334225408,
+            "cache_delta_bytes": 3477504
+          },
+          "defensive": {
+            "prime_ns": 15800717490,
+            "commands_ns": [
+              6258603250,
+              14617387181,
+              7917661135,
+              4753915807
+            ],
+            "total_ns": 33547567373,
+            "cpu_ns": 22386506000,
+            "peak_rss_bytes": 306446336,
+            "cache_delta_bytes": 57769984
+          },
+          "agent": {
+            "prime_ns": 17253518952,
+            "commands_ns": [
+              8831801955,
+              7593787562,
+              2875691179
+            ],
+            "total_ns": 19301280696,
+            "cpu_ns": 18681673000,
+            "peak_rss_bytes": 333012992,
+            "cache_delta_bytes": 3563520
+          },
+          "control": {
+            "prime_ns": 10413207023,
+            "commands_ns": [
+              4207122466,
+              60896443,
+              57360912
+            ],
+            "total_ns": 4325379821,
+            "cpu_ns": 8355363000,
+            "peak_rss_bytes": 335724544,
+            "cache_delta_bytes": 3481600
+          }
+        }
+      ],
+      "arm": "candidate",
+      "binary_sha256": "96501c806f46832e16b0bb28c9f7bc9c4ed409205d8d9895e0cd530d7553928f",
+      "observations": [
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12424828399,
+          "user_ns": 18556457000,
+          "system_ns": 1808013000,
+          "peak_rss_bytes": 388300800,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8421852249,
+          "user_ns": 8324377000,
+          "system_ns": 1457180000,
+          "peak_rss_bytes": 331255808,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6795026396,
+          "user_ns": 4327271000,
+          "system_ns": 323773000,
+          "peak_rss_bytes": 329707520,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6693351445,
+          "user_ns": 4360553000,
+          "system_ns": 311896000,
+          "peak_rss_bytes": 330342400,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 28405665041,
+          "user_ns": 20489121000,
+          "system_ns": 1798229000,
+          "peak_rss_bytes": 381128704,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 9366377950,
+          "user_ns": 6602377000,
+          "system_ns": 275699000,
+          "peak_rss_bytes": 259510272,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6681632383,
+          "user_ns": 8083182000,
+          "system_ns": 1386846000,
+          "peak_rss_bytes": 304205824,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2764162169,
+          "user_ns": 2436002000,
+          "system_ns": 193004000,
+          "peak_rss_bytes": 235536384,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2931100543,
+          "user_ns": 2442482000,
+          "system_ns": 226388000,
+          "peak_rss_bytes": 235929600,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12660227454,
+          "user_ns": 18139619000,
+          "system_ns": 1551918000,
+          "peak_rss_bytes": 385228800,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 4231419637,
+          "user_ns": 7056485000,
+          "system_ns": 1211003000,
+          "peak_rss_bytes": 330240000,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 51334279,
+          "user_ns": 38342000,
+          "system_ns": 17043000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 55625901,
+          "user_ns": 43069000,
+          "system_ns": 16054000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 11558292350,
+          "user_ns": 17390808000,
+          "system_ns": 1841885000,
+          "peak_rss_bytes": 385339392,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 7631802386,
+          "user_ns": 8767412000,
+          "system_ns": 1429891000,
+          "peak_rss_bytes": 331640832,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 4535563116,
+          "user_ns": 4316551000,
+          "system_ns": 339661000,
+          "peak_rss_bytes": 330403840,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 7755346084,
+          "user_ns": 4317372000,
+          "system_ns": 312318000,
+          "peak_rss_bytes": 329052160,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 15800717490,
+          "user_ns": 18663392000,
+          "system_ns": 1946828000,
+          "peak_rss_bytes": 385335296,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 6258603250,
+          "user_ns": 6378369000,
+          "system_ns": 244420000,
+          "peak_rss_bytes": 259489792,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 14617387181,
+          "user_ns": 8838356000,
+          "system_ns": 1432717000,
+          "peak_rss_bytes": 306446336,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 7917661135,
+          "user_ns": 2543604000,
+          "system_ns": 210621000,
+          "peak_rss_bytes": 236183552,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 4753915807,
+          "user_ns": 2517281000,
+          "system_ns": 221138000,
+          "peak_rss_bytes": 237817856,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 17253518952,
+          "user_ns": 18713005000,
+          "system_ns": 1789794000,
+          "peak_rss_bytes": 387506176,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8831801955,
+          "user_ns": 8839924000,
+          "system_ns": 1484961000,
+          "peak_rss_bytes": 333012992,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 7593787562,
+          "user_ns": 4347708000,
+          "system_ns": 306506000,
+          "peak_rss_bytes": 328585216,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 2875691179,
+          "user_ns": 3430801000,
+          "system_ns": 271773000,
+          "peak_rss_bytes": 332271616,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 10151239300,
+          "user_ns": 15934609000,
+          "system_ns": 1462486000,
+          "peak_rss_bytes": 391086080,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 4064148099,
+          "user_ns": 6914555000,
+          "system_ns": 1071450000,
+          "peak_rss_bytes": 334225408,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 3209282388,
+          "user_ns": 3752294000,
+          "system_ns": 291183000,
+          "peak_rss_bytes": 332115968,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 3179781795,
+          "user_ns": 3610604000,
+          "system_ns": 293345000,
+          "peak_rss_bytes": 333279232,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 10413207023,
+          "user_ns": 17019976000,
+          "system_ns": 1523939000,
+          "peak_rss_bytes": 389292032,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 4207122466,
+          "user_ns": 6968271000,
+          "system_ns": 1260386000,
+          "peak_rss_bytes": 335724544,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 60896443,
+          "user_ns": 48586000,
+          "system_ns": 16449000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 57360912,
+          "user_ns": 32025000,
+          "system_ns": 29646000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "1798301908059243739-1721975",
+      "compiler_hash": "9137d35592ff651253c9a712f8e1e2dbbb997e4fe2004cf7e0afd9a27e192d56",
+      "blocks": [
+        {
+          "developer": {
+            "prime_ns": 16996198452,
+            "commands_ns": [
+              10362003423,
+              5321478539,
+              5243774395
+            ],
+            "total_ns": 20927256357,
+            "cpu_ns": 19767487000,
+            "peak_rss_bytes": 334233600,
+            "cache_delta_bytes": 3485696
+          },
+          "defensive": {
+            "prime_ns": 16454549509,
+            "commands_ns": [
+              5195996983,
+              9591879992,
+              2325257299,
+              4101923256
+            ],
+            "total_ns": 21215057530,
+            "cpu_ns": 21350446000,
+            "peak_rss_bytes": 302596096,
+            "cache_delta_bytes": 57765888
+          },
+          "agent": {
+            "prime_ns": 13106960957,
+            "commands_ns": [
+              6633747347,
+              4149890974,
+              10369222496
+            ],
+            "total_ns": 21152860817,
+            "cpu_ns": 19597774000,
+            "peak_rss_bytes": 330235904,
+            "cache_delta_bytes": 3555328
+          },
+          "control": {
+            "prime_ns": 17036935731,
+            "commands_ns": [
+              4457296324,
+              54421202,
+              54774583
+            ],
+            "total_ns": 4566492109,
+            "cpu_ns": 8866049000,
+            "peak_rss_bytes": 330166272,
+            "cache_delta_bytes": 3481600
+          }
+        },
+        {
+          "developer": {
+            "prime_ns": 19662867416,
+            "commands_ns": [
+              9331396014,
+              5334803589,
+              5788865046
+            ],
+            "total_ns": 20455064649,
+            "cpu_ns": 19805464000,
+            "peak_rss_bytes": 333524992,
+            "cache_delta_bytes": 3485696
+          },
+          "defensive": {
+            "prime_ns": 30414491347,
+            "commands_ns": [
+              10207940818,
+              10933205143,
+              3233552266,
+              4169832135
+            ],
+            "total_ns": 28544530362,
+            "cpu_ns": 22418938000,
+            "peak_rss_bytes": 304381952,
+            "cache_delta_bytes": 57761792
+          },
+          "agent": {
+            "prime_ns": 23991956877,
+            "commands_ns": [
+              10844678509,
+              3806639371,
+              4800206850
+            ],
+            "total_ns": 19451524730,
+            "cpu_ns": 19200556000,
+            "peak_rss_bytes": 328822784,
+            "cache_delta_bytes": 3555328
+          },
+          "control": {
+            "prime_ns": 18686992967,
+            "commands_ns": [
+              8912390336,
+              203541425,
+              203697596
+            ],
+            "total_ns": 9319629357,
+            "cpu_ns": 10260641000,
+            "peak_rss_bytes": 332349440,
+            "cache_delta_bytes": 3485696
+          }
+        }
+      ],
+      "arm": "candidate",
+      "binary_sha256": "96501c806f46832e16b0bb28c9f7bc9c4ed409205d8d9895e0cd530d7553928f",
+      "observations": [
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 16996198452,
+          "user_ns": 19477407000,
+          "system_ns": 1812411000,
+          "peak_rss_bytes": 384278528,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 10362003423,
+          "user_ns": 9058566000,
+          "system_ns": 1475962000,
+          "peak_rss_bytes": 332963840,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5321478539,
+          "user_ns": 4289102000,
+          "system_ns": 352136000,
+          "peak_rss_bytes": 334233600,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5243774395,
+          "user_ns": 4266974000,
+          "system_ns": 324747000,
+          "peak_rss_bytes": 328048640,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 16454549509,
+          "user_ns": 19813484000,
+          "system_ns": 1761746000,
+          "peak_rss_bytes": 386650112,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 5195996983,
+          "user_ns": 6108489000,
+          "system_ns": 252569000,
+          "peak_rss_bytes": 258482176,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 9591879992,
+          "user_ns": 8465085000,
+          "system_ns": 1374365000,
+          "peak_rss_bytes": 302596096,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2325257299,
+          "user_ns": 2303533000,
+          "system_ns": 159531000,
+          "peak_rss_bytes": 236613632,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 4101923256,
+          "user_ns": 2446569000,
+          "system_ns": 240305000,
+          "peak_rss_bytes": 235499520,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 17036935731,
+          "user_ns": 18777008000,
+          "system_ns": 1781655000,
+          "peak_rss_bytes": 389881856,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 4457296324,
+          "user_ns": 7494824000,
+          "system_ns": 1252957000,
+          "peak_rss_bytes": 330166272,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 54421202,
+          "user_ns": 31125000,
+          "system_ns": 27449000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 54774583,
+          "user_ns": 35616000,
+          "system_ns": 24078000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 13106960957,
+          "user_ns": 18093247000,
+          "system_ns": 1919691000,
+          "peak_rss_bytes": 375054336,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6633747347,
+          "user_ns": 8641591000,
+          "system_ns": 1527884000,
+          "peak_rss_bytes": 329433088,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 4149890974,
+          "user_ns": 4209367000,
+          "system_ns": 256101000,
+          "peak_rss_bytes": 330235904,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 10369222496,
+          "user_ns": 4549919000,
+          "system_ns": 412912000,
+          "peak_rss_bytes": 329265152,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 30414491347,
+          "user_ns": 20529097000,
+          "system_ns": 1908283000,
+          "peak_rss_bytes": 386637824,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 10207940818,
+          "user_ns": 6550107000,
+          "system_ns": 270574000,
+          "peak_rss_bytes": 258826240,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 10933205143,
+          "user_ns": 8695500000,
+          "system_ns": 1493303000,
+          "peak_rss_bytes": 304381952,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 3233552266,
+          "user_ns": 2466778000,
+          "system_ns": 209060000,
+          "peak_rss_bytes": 235667456,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 4169832135,
+          "user_ns": 2514968000,
+          "system_ns": 218648000,
+          "peak_rss_bytes": 235798528,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 23991956877,
+          "user_ns": 19843095000,
+          "system_ns": 2258994000,
+          "peak_rss_bytes": 387158016,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 10844678509,
+          "user_ns": 8982589000,
+          "system_ns": 1431514000,
+          "peak_rss_bytes": 328822784,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 3806639371,
+          "user_ns": 4078174000,
+          "system_ns": 323092000,
+          "peak_rss_bytes": 328114176,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 4800206850,
+          "user_ns": 4091244000,
+          "system_ns": 293943000,
+          "peak_rss_bytes": 327413760,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 19662867416,
+          "user_ns": 20088056000,
+          "system_ns": 1878128000,
+          "peak_rss_bytes": 393670656,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 9331396014,
+          "user_ns": 9036593000,
+          "system_ns": 1424281000,
+          "peak_rss_bytes": 333524992,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5334803589,
+          "user_ns": 4372166000,
+          "system_ns": 319223000,
+          "peak_rss_bytes": 331599872,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5788865046,
+          "user_ns": 4347361000,
+          "system_ns": 305840000,
+          "peak_rss_bytes": 332492800,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 18686992967,
+          "user_ns": 19222754000,
+          "system_ns": 1865546000,
+          "peak_rss_bytes": 381698048,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 8912390336,
+          "user_ns": 8624428000,
+          "system_ns": 1467155000,
+          "peak_rss_bytes": 332349440,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 203541425,
+          "user_ns": 37156000,
+          "system_ns": 47294000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 203697596,
+          "user_ns": 66937000,
+          "system_ns": 17671000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "1798302215945365724-1767443",
+      "compiler_hash": "4fbe73c4da9e5547df424176903e1815574f0271743da149c53ee05c641a7e64",
+      "blocks": [
+        {
+          "developer": {
+            "prime_ns": 20513393326,
+            "commands_ns": [
+              18193440440,
+              19284515294,
+              14618189662
+            ],
+            "total_ns": 52096145396,
+            "cpu_ns": 36382160000,
+            "peak_rss_bytes": 522584064,
+            "cache_delta_bytes": 3485696
+          },
+          "defensive": {
+            "prime_ns": 17943910533,
+            "commands_ns": [
+              11268983057,
+              5238854267,
+              2559011875,
+              2474914397
+            ],
+            "total_ns": 21541763596,
+            "cpu_ns": 25989155000,
+            "peak_rss_bytes": 406908928,
+            "cache_delta_bytes": 57765888
+          },
+          "agent": {
+            "prime_ns": 12531907224,
+            "commands_ns": [
+              9601193233,
+              8087069627,
+              9207037058
+            ],
+            "total_ns": 26895299918,
+            "cpu_ns": 33915887000,
+            "peak_rss_bytes": 522067968,
+            "cache_delta_bytes": 3559424
+          },
+          "control": {
+            "prime_ns": 15534055213,
+            "commands_ns": [
+              16905484675,
+              211896021,
+              161505452
+            ],
+            "total_ns": 17278886148,
+            "cpu_ns": 16115684000,
+            "peak_rss_bytes": 516329472,
+            "cache_delta_bytes": 3481600
+          }
+        },
+        {
+          "developer": {
+            "prime_ns": 8875862251,
+            "commands_ns": [
+              6984590947,
+              5749436127,
+              5733852129
+            ],
+            "total_ns": 18467879203,
+            "cpu_ns": 26994731000,
+            "peak_rss_bytes": 526487552,
+            "cache_delta_bytes": 3477504
+          },
+          "defensive": {
+            "prime_ns": 17153636934,
+            "commands_ns": [
+              7595956023,
+              5271809264,
+              2548977609,
+              2273254031
+            ],
+            "total_ns": 17689996927,
+            "cpu_ns": 24828614000,
+            "peak_rss_bytes": 401444864,
+            "cache_delta_bytes": 57765888
+          },
+          "agent": {
+            "prime_ns": 11978486456,
+            "commands_ns": [
+              8395107139,
+              6049636905,
+              5640014828
+            ],
+            "total_ns": 20084758872,
+            "cpu_ns": 29158892000,
+            "peak_rss_bytes": 525627392,
+            "cache_delta_bytes": 3555328
+          },
+          "control": {
+            "prime_ns": 9358204271,
+            "commands_ns": [
+              7114835503,
+              52725474,
+              51232468
+            ],
+            "total_ns": 7218793445,
+            "cpu_ns": 12036644000,
+            "peak_rss_bytes": 520097792,
+            "cache_delta_bytes": 3481600
+          }
+        }
+      ],
+      "arm": "control",
+      "binary_sha256": "107c8d45b6668d6c6704e4be6dc64ebdc92c421910a105f92e1791fd3f06bf6c",
+      "observations": [
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 20513393326,
+          "user_ns": 19543397000,
+          "system_ns": 1916066000,
+          "peak_rss_bytes": 380403712,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 18193440440,
+          "user_ns": 14306052000,
+          "system_ns": 1693319000,
+          "peak_rss_bytes": 516820992,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 19284515294,
+          "user_ns": 9721844000,
+          "system_ns": 516581000,
+          "peak_rss_bytes": 518950912,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 14618189662,
+          "user_ns": 9602157000,
+          "system_ns": 542207000,
+          "peak_rss_bytes": 522584064,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 17943910533,
+          "user_ns": 19106951000,
+          "system_ns": 1755115000,
+          "peak_rss_bytes": 382857216,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 11268983057,
+          "user_ns": 11700855000,
+          "system_ns": 421396000,
+          "peak_rss_bytes": 406908928,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5238854267,
+          "user_ns": 7528295000,
+          "system_ns": 1306378000,
+          "peak_rss_bytes": 306049024,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2559011875,
+          "user_ns": 2461221000,
+          "system_ns": 160081000,
+          "peak_rss_bytes": 238186496,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 0,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2474914397,
+          "user_ns": 2188747000,
+          "system_ns": 222182000,
+          "peak_rss_bytes": 236294144,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 15534055213,
+          "user_ns": 18794580000,
+          "system_ns": 1870259000,
+          "peak_rss_bytes": 376139776,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 16905484675,
+          "user_ns": 14271573000,
+          "system_ns": 1676582000,
+          "peak_rss_bytes": 516329472,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 211896021,
+          "user_ns": 41566000,
+          "system_ns": 42820000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 161505452,
+          "user_ns": 44319000,
+          "system_ns": 38824000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 12531907224,
+          "user_ns": 18597621000,
+          "system_ns": 1771296000,
+          "peak_rss_bytes": 381038592,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 9601193233,
+          "user_ns": 13241824000,
+          "system_ns": 1499793000,
+          "peak_rss_bytes": 522067968,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 8087069627,
+          "user_ns": 8974711000,
+          "system_ns": 446528000,
+          "peak_rss_bytes": 519729152,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 0,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 9207037058,
+          "user_ns": 9281878000,
+          "system_ns": 471153000,
+          "peak_rss_bytes": 517869568,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 17153636934,
+          "user_ns": 19958881000,
+          "system_ns": 1900582000,
+          "peak_rss_bytes": 387842048,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "check",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 0,
+          "elapsed_ns": 7595956023,
+          "user_ns": 10361902000,
+          "system_ns": 354465000,
+          "peak_rss_bytes": 401444864,
+          "validated": true
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5271809264,
+          "user_ns": 7773041000,
+          "system_ns": 1331115000,
+          "peak_rss_bytes": 303996928,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2548977609,
+          "user_ns": 2289793000,
+          "system_ns": 221905000,
+          "peak_rss_bytes": 237449216,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-defensive",
+          "iteration": 1,
+          "step": 4,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 2273254031,
+          "user_ns": 2300544000,
+          "system_ns": 195849000,
+          "peak_rss_bytes": 235335680,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 11978486456,
+          "user_ns": 18166719000,
+          "system_ns": 1687914000,
+          "peak_rss_bytes": 380207104,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 8395107139,
+          "user_ns": 12200493000,
+          "system_ns": 1507978000,
+          "peak_rss_bytes": 525627392,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 2,
+          "edit": "wrong-fix",
+          "operation": "test",
+          "revision": "8136ac361a3cbe5688b47a886969390347be2f9a20bbacda826053f66efc31a3",
+          "exit": 1,
+          "elapsed_ns": 6049636905,
+          "user_ns": 7607337000,
+          "system_ns": 382311000,
+          "peak_rss_bytes": 521191424,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-agent",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 5640014828,
+          "user_ns": 7092885000,
+          "system_ns": 367888000,
+          "peak_rss_bytes": 519446528,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 8875862251,
+          "user_ns": 14966028000,
+          "system_ns": 1479314000,
+          "peak_rss_bytes": 385765376,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 1,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 6984590947,
+          "user_ns": 10506813000,
+          "system_ns": 1279755000,
+          "peak_rss_bytes": 521973760,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 2,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5749436127,
+          "user_ns": 7287477000,
+          "system_ns": 351647000,
+          "peak_rss_bytes": 524898304,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-developer",
+          "iteration": 1,
+          "step": 3,
+          "edit": "reverse",
+          "operation": "test",
+          "revision": "783cf7335f95f80b92a70a916cad3695b0e7351ee2ef3989e8bfcc41e3f9a744",
+          "exit": 1,
+          "elapsed_ns": 5733852129,
+          "user_ns": 7243515000,
+          "system_ns": 325524000,
+          "peak_rss_bytes": 526487552,
+          "validated": true,
+          "tests": {
+            "executed": 1,
+            "cached": 96,
+            "failed": 1
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 0,
+          "edit": "ordered",
+          "operation": "test",
+          "revision": "98014da387d9932a1f15fb1ddad93ae6f93116e47a9910bc8b1a3a6635d58b27",
+          "exit": 0,
+          "elapsed_ns": 9358204271,
+          "user_ns": 15769084000,
+          "system_ns": 1642804000,
+          "peak_rss_bytes": 376373248,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 1,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 7114835503,
+          "user_ns": 10693947000,
+          "system_ns": 1231267000,
+          "peak_rss_bytes": 520097792,
+          "validated": true,
+          "tests": {
+            "executed": 97,
+            "cached": 0,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 2,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 52725474,
+          "user_ns": 25085000,
+          "system_ns": 31112000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        },
+        {
+          "kind": "repair-control",
+          "iteration": 1,
+          "step": 3,
+          "edit": "fixed",
+          "operation": "test",
+          "revision": "72182242f3da75999298c2b76c31faf0963c04005bbf1386008955c8e4e40461",
+          "exit": 0,
+          "elapsed_ns": 51232468,
+          "user_ns": 39114000,
+          "system_ns": 16119000,
+          "peak_rss_bytes": 62914560,
+          "validated": true,
+          "tests": {
+            "executed": 0,
+            "cached": 97,
+            "failed": 0
+          }
+        }
+      ]
+    }
+  ],
+  "paired": {
+    "developer": {
+      "pairs": [
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 1,
+          "cpu_saving_ns": 6520873000,
+          "saving_ns": -4604958616,
+          "ratio": 0.789826095066809,
+          "rss_saving_bytes": 192876544
+        },
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 2,
+          "cpu_saving_ns": 16400101000,
+          "saving_ns": 14296505141,
+          "ratio": 2.367666202055228,
+          "rss_saving_bytes": 187949056
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 1,
+          "cpu_saving_ns": 16614673000,
+          "saving_ns": 31168889039,
+          "ratio": 2.489392040088153,
+          "rss_saving_bytes": 188350464
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 2,
+          "cpu_saving_ns": 7189267000,
+          "saving_ns": -1987185446,
+          "ratio": 0.902851177441908,
+          "rss_saving_bytes": 192962560
+        }
+      ],
+      "median_saving_ns": 6154659847.5,
+      "median_ratio": 1.635258689748568,
+      "median_rss_saving_bytes": 190613504.0,
+      "control": {
+        "prime_ns": 10924017331.5,
+        "total_ns": 21608798313.0,
+        "cpu_ns": 29664131500.0,
+        "peak_rss_bytes": 523358208.0,
+        "cache_delta_bytes": 3483648.0
+      },
+      "candidate": {
+        "prime_ns": 14710513425.5,
+        "total_ns": 20691160503.0,
+        "cpu_ns": 19436268500.0,
+        "peak_rss_bytes": 333875200.0,
+        "cache_delta_bytes": 3481600.0
+      }
+    },
+    "defensive": {
+      "pairs": [
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 1,
+          "cpu_saving_ns": 2139470000,
+          "saving_ns": -5545994623,
+          "ratio": 0.7449328529553956,
+          "rss_saving_bytes": 104280064
+        },
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 2,
+          "cpu_saving_ns": 3388778000,
+          "saving_ns": -14875927239,
+          "ratio": 0.5565721033182109,
+          "rss_saving_bytes": 94748672
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 1,
+          "cpu_saving_ns": 4638709000,
+          "saving_ns": 326706066,
+          "ratio": 1.0153997256683376,
+          "rss_saving_bytes": 104312832
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 2,
+          "cpu_saving_ns": 2409676000,
+          "saving_ns": -10854533435,
+          "ratio": 0.6197333325388974,
+          "rss_saving_bytes": 97062912
+        }
+      ],
+      "median_saving_ns": -8200264029.0,
+      "median_ratio": 0.6823330927471465,
+      "median_rss_saving_bytes": 100671488.0,
+      "control": {
+        "prime_ns": 14681479102.5,
+        "total_ns": 18180818530.5,
+        "cpu_ns": 25301949000.0,
+        "peak_rss_bytes": 404176896.0,
+        "cache_delta_bytes": 57763840.0
+      },
+      "candidate": {
+        "prime_ns": 22430107275.0,
+        "total_ns": 25143901703.5,
+        "cpu_ns": 22016243000.0,
+        "peak_rss_bytes": 304293888.0,
+        "cache_delta_bytes": 57765888.0
+      }
+    },
+    "agent": {
+      "pairs": [
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 1,
+          "cpu_saving_ns": 14036545000,
+          "saving_ns": 5918185572,
+          "ratio": 1.297057232719205,
+          "rss_saving_bytes": 189534208
+        },
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 2,
+          "cpu_saving_ns": 15525871000,
+          "saving_ns": 7902851007,
+          "ratio": 1.409446975642284,
+          "rss_saving_bytes": 187961344
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 1,
+          "cpu_saving_ns": 14318113000,
+          "saving_ns": 5742439101,
+          "ratio": 1.2714734026134635,
+          "rss_saving_bytes": 191832064
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 2,
+          "cpu_saving_ns": 9958336000,
+          "saving_ns": 633234142,
+          "ratio": 1.0325544732759877,
+          "rss_saving_bytes": 196804608
+        }
+      ],
+      "median_saving_ns": 5830312336.5,
+      "median_ratio": 1.2842653176663341,
+      "median_rss_saving_bytes": 190683136.0,
+      "control": {
+        "prime_ns": 13224582764.5,
+        "total_ns": 26368098538.0,
+        "cpu_ns": 33717818500.0,
+        "peak_rss_bytes": 521621504.0,
+        "cache_delta_bytes": 3557376.0
+      },
+      "candidate": {
+        "prime_ns": 15180239954.5,
+        "total_ns": 19687118158.0,
+        "cpu_ns": 19341880500.0,
+        "peak_rss_bytes": 330938368.0,
+        "cache_delta_bytes": 3559424.0
+      }
+    },
+    "control": {
+      "pairs": [
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 1,
+          "cpu_saving_ns": 4896118000,
+          "saving_ns": 4369789990,
+          "ratio": 2.007240069870535,
+          "rss_saving_bytes": 190083072
+        },
+        {
+          "sessions": [
+            1,
+            2
+          ],
+          "block": 2,
+          "cpu_saving_ns": 8062161000,
+          "saving_ns": 11544758831,
+          "ratio": 3.6690740024608814,
+          "rss_saving_bytes": 183758848
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 1,
+          "cpu_saving_ns": 7249635000,
+          "saving_ns": 12712394039,
+          "ratio": 3.7838423313916207,
+          "rss_saving_bytes": 186163200
+        },
+        {
+          "sessions": [
+            4,
+            3
+          ],
+          "block": 2,
+          "cpu_saving_ns": 1776003000,
+          "saving_ns": -2100835912,
+          "ratio": 0.7745794568083272,
+          "rss_saving_bytes": 187748352
+        }
+      ],
+      "median_saving_ns": 7957274410.5,
+      "median_ratio": 2.8381570361657085,
+      "median_rss_saving_bytes": 186955776.0,
+      "control": {
+        "prime_ns": 11851652449.5,
+        "total_ns": 12289154229.5,
+        "cpu_ns": 14696899000.0,
+        "peak_rss_bytes": 519790592.0,
+        "cache_delta_bytes": 3481600.0
+      },
+      "candidate": {
+        "prime_ns": 14848581592.5,
+        "total_ns": 4452435963.0,
+        "cpu_ns": 8624022500.0,
+        "peak_rss_bytes": 331294720.0,
+        "cache_delta_bytes": 3481600.0
+      }
+    }
+  },
+  "study": "BW-002",
+  "campaign": "repair-loop",
+  "compiler_mode": "dev"
+}

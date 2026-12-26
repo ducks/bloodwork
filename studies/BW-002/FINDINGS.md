@@ -148,3 +148,73 @@ revisions (1798256107216536674-339258). E19 validated both build modes
 check cache before edits two and four (1798256110082605982-338936).
 Its one-second inference assumption was supplied solely to exercise the
 calculator. These checks do not alter the hypothesis classifications.
+
+## Matched comment follow-up
+
+See COMMENTS.md for the one-byte control, paired differences and separate query profiles.
+
+## Does rewriting an existing comment have the same effect?
+
+Yes for the direction of the marker effect in this four-module Blood
+fixture. The slowdown persisted even above an explicitly private constant.
+Whether visibility changes its magnitude remains inconclusive.
+
+The protocol in REVISIONS.md changed Adjustment A to Adjustment B. The
+comment marker and visibility stayed fixed within each edit. All four
+conditions used the same hub constant with the same internal consumers.
+One warmup block preceded four measured blocks. Each condition occupied
+each position once. These are end-to-end check times on one i7-7700K
+Linux host with Nix Blood 0.0.23 (#1b505c10, store #ce5d0f30) and
+Cargo 1.100.0 driving rustc 1.100.1.
+
+| Tool | BIAS visibility | Ordinary median ms | Triple median ms | Median paired difference ms | Triple longer |
+|---|---|---:|---:|---:|---:|
+| Blood | private | 21.521 | 518.121 | +495.599 | 4/4 |
+| Blood | public | 24.214 | 478.773 | +454.559 | 4/4 |
+| Cargo | private | 52.549 | 57.094 | +4.443 | 3/4 |
+| Cargo | public | 51.767 | 53.851 | +2.393 | 3/4 |
+
+Compute each difference within a block before taking the median. In
+Blood, the public minus private marker penalty was +82.31, −142.02,
++60.70 and −4.18 ms. That spread makes a visibility claim premature.
+The corresponding Cargo values were +21.88, −15.02, −1.33 and −5.53 ms.
+All observations were retained, including a 110 ms ordinary Cargo check
+and a 740 ms triple-slash Blood check. Host activity and page caching
+were uncontrolled. Visibility changes the declaration's spelling across
+arms. We did not exercise external consumers of the public BIAS.
+
+All eight measured ordinary Blood edits reported a seal hit and zero
+definitions rechecked. All eight triple-slash edits missed the seal and
+rechecked one definition. All reported zero rebuilds. Compiler-reported
+median peak RSS was about 34 MiB for ordinary edits and 254 MiB for
+triple-slash edits in each visibility condition.
+
+A separate instrumented block reported checkout_edit for both ordinary
+edits and full for both triple-slash edits. The import counter read
+9.38 and 6.93 ms for ordinary private and public edits respectively,
+and 360.96 and 380.71 ms for their triple-slash counterparts. As in
+COMMENTS.md, the counter includes fallback work. This single profile
+cannot identify which operation consumed the additional time.
+
+### Evidence and replay
+
+- Main run 1798261152251552651-627768 at e03f572 recorded 280 successful
+  processes including 56 warmup records. Only 32 edited checks enter the table.
+- Profile 1798261223449910423-649166 recorded 28 successful processes in
+  a working tree containing the additional analysis and scheduling tests.
+  Profile timings stay separate.
+- Raw streams live in results/<id>/measurements.jsonl. The paired summaries
+  were generated after the main run. See dist/BW-002/<id>/findings.json
+  under revisions and the adjacent report.md. Both bundles verified locally.
+
+```sh
+make pressure-revisions TOPOLOGY=heart FLAGS="--iterations 4 --warmup 1"
+make pressure-export
+make pressure-revisions LANGUAGE=blood TOPOLOGY=heart FLAGS=--query-profile
+make pressure-export
+python3 scripts/validate-pressure.py
+```
+
+The next discriminating control is a documentation edit above a function
+compared with the same edit above a constant. That would test whether
+the observed admission route depends on declaration kind.

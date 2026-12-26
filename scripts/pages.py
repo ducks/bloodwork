@@ -15,12 +15,14 @@ PAGES = {
     "studies.html": ("Studies", "Browse Bloodwork experiments with recorded observations."),
     "operation-soft-serve.html": ("Operation Soft Serve", "Compare FIFO dispatch and failure recovery in Blood and Rust."),
     "blood-pressure.html": ("Blood Pressure", "Which tests did Blood reuse after a code change?"),
+    "enum-docs.html": ("The Cost of Changing Nothing", "What a one-digit documentation edit cost Blood across 96 modules."),
+    "repair-loop.html": ("The Cost of Being Wrong", "Why Blood could reuse 96 passing tests and still repeat a full import."),
     "bad-blood.html": ("Bad Blood", "Seven invalid programs and the diagnostics they triggered."),
     "methodology.html": ("Methodology", "How Bloodwork designs experiments, checks results and reports uncertainty."),
     "source.html": ("Source & reproduction", "Set up Bloodwork, run a study and verify the saved results."),
 }
 FILES = {
-    "style.css", "observations.json", "pressure.json",
+    "style.css", "observations.json", "pressure.json", "enum-docs.json", "repair-loop.json",
     "assets/inter.woff2", "assets/hero.webp", "assets/inter-OFL.txt",
     "assets/drone.webp", "assets/drop.svg",
 }
@@ -61,7 +63,7 @@ def main():
             if "#" in link or not (link.startswith("https://") or link in FILES or link in PAGES):
                 raise ValueError(f"{name}: invalid page link {link}")
         rendered[name] = html
-    for data in ["observations.json", "pressure.json"]:
+    for data in sorted(f for f in FILES if f.endswith(".json")):
         json.loads((SOURCE / data).read_text())
     if TARGET.exists():
         shutil.rmtree(TARGET)

@@ -104,8 +104,162 @@ pub fn findings(d: &V) -> V {
             )
         })
         .collect::<BTreeMap<_, _>>();
-    json!({"schema":1,"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."})
+    let mut findings = json!({"schema":1,"comments":comment_pairs(&rows),"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."});
+    if rows.iter().any(|r| r["kind"] == "revisions") {
+        findings["revisions"] = revision_contrasts(&rows);
+    }
+    if settings["pressure"]["experiment"] == "repair-loop" {
+        findings["repair_loop"] = repair_pairs(&rows);
+    }
+    findings
 }
+
+// The four starting revisions differ by design. Match the blocks by
+// workload, target and iteration, never by identical source digest.
+fn revision_contrasts(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["kind"] != "revisions" || r["operation"] != "check" {
+            continue;
+        }
+        let Some(i) = REVISIONS.iter().position(|&id| r["edit"] == id) else {
+            continue;
+        };
+        let key = (
+            text(&r["language"]),
+            r["iteration"].as_u64(),
+            text(&r["workload"]),
+            r["target"].as_u64(),
+        );
+        blocks.entry(key).or_insert([None; 4])[i] = r["elapsed_ns"].as_f64();
+    }
+    let mut groups: BTreeMap<_, Vec<V>> = BTreeMap::new();
+    for ((lang, iter, _, target), arms) in blocks {
+        let (Some(iter), Some(_), [Some(a), Some(b), Some(c), Some(d)]) = (iter, target, arms)
+        else {
+            continue;
+        };
+        groups.entry(lang).or_default().push(json!({
+            "iteration":iter,
+            "private_marker": b-a,
+            "public_marker": d-c,
+            "ordinary_visibility": c-a,
+            "triple_visibility": d-b,
+            "interaction": (d-c)-(b-a)
+        }));
+    }
+    let mut result = json!({});
+    for (lang, pairs) in groups {
+        let mut stats = json!({});
+        for name in [
+            "private_marker",
+            "public_marker",
+            "ordinary_visibility",
+            "triple_visibility",
+            "interaction",
+        ] {
+            stats[name] = bench::stats(pairs.iter().map(|v| v[name].as_f64().unwrap()).collect());
+        }
+        result[lang] = json!({"blocks_ns":pairs,"stats_ns":stats});
+    }
+    result
+}
+
+#[test]
+fn revision_contrasts_require_complete_blocks() {
+    let mut rows = vec![];
+    for iteration in 0..3 {
+        for (edit, ns) in REVISIONS.into_iter().zip([10, 23, 8, 30]) {
+            rows.push(
+                json!({"iteration":iteration,"pair":format!("{iteration}-{edit}"),
+                "operation":"check","kind":"revisions","language":"blood","edit":edit,
+                "validated":true,"status":"passed","target":0,"workload":"model",
+                "warmup":iteration==0,"elapsed_ns":ns}),
+            );
+        }
+    }
+    rows.pop();
+    let d = json!({"observations":rows});
+    let summary = revision_contrasts(&usable(&d));
+    let stats = &summary["blood"]["stats_ns"];
+    assert_eq!(stats["private_marker"]["n"], 1);
+    assert_eq!(stats["ordinary_visibility"]["median"], -2.0);
+    assert_eq!(stats["interaction"]["median"], 9.0);
+}
+
+// Pair only within an iteration and an identical pre-edit revision.
+// usable() already excludes warmups and failed validation groups.
+fn comment_pairs(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["kind"] != "comments" || r["operation"] != "check" {
+            continue;
+        }
+        let key = (
+            text(&r["language"]),
+            r["iteration"].as_u64(),
+            text(&r["before"]),
+        );
+        let arm = match text(&r["edit"]) {
+            "E21" => 0,
+            "E04" => 1,
+            _ => continue,
+        };
+        blocks.entry(key).or_insert([None; 2])[arm] = Some(r);
+    }
+    let mut groups: BTreeMap<_, Vec<V>> = BTreeMap::new();
+    for ((language, iteration, _), arms) in blocks {
+        let (Some(iteration), [Some(plain), Some(doc)]) = (iteration, arms) else {
+            continue;
+        };
+        let delta = doc["elapsed_ns"].as_f64().unwrap() - plain["elapsed_ns"].as_f64().unwrap();
+        groups.entry(language).or_default().push(json!({
+            "iteration":iteration, "delta_ns":delta,
+            "plain_rechecked":plain["rechecked_definitions"],
+            "triple_rechecked":doc["rechecked_definitions"]
+        }));
+    }
+    let mut result = json!({});
+    for (language, pairs) in groups {
+        let deltas: Vec<_> = pairs
+            .iter()
+            .map(|x| x["delta_ns"].as_f64().unwrap())
+            .collect();
+        let slower = deltas.iter().filter(|&&d| d > 0.).count();
+        result[language] =
+            json!({"pairs":pairs,"triple_slower":slower,"delta_ns":bench::stats(deltas)});
+    }
+    result
+}
+
+#[test]
+fn matched_comments_only() {
+    let mut rows = vec![];
+    for (iteration, edit, ns) in [
+        (1, "E04", 10),
+        (1, "E21", 18),
+        (2, "E04", 200),
+        (3, "E21", 5),
+        (3, "E04", 99),
+        (4, "E21", 2),
+        (4, "E04", 8),
+    ] {
+        rows.push(
+            json!({"kind":"comments","language":"blood","iteration":iteration,
+            "pair":format!("{iteration}-{edit}"),"operation":"check","edit":edit,"elapsed_ns":ns,
+            "before":if iteration==3 && edit=="E04" {"other"} else {"base"},
+            "validated":true,"warmup":false,"status":"passed"}),
+        );
+    }
+    rows.push(json!({"pair":"4-E04","status":"failed"}));
+    let d = json!({"observations":rows});
+    let summary = comment_pairs(&usable(&d));
+    assert_eq!(summary["blood"]["delta_ns"]["median"], -8.0);
+    assert_eq!(summary["blood"]["delta_ns"]["n"], 1);
+    assert_eq!(summary["blood"]["triple_slower"], 0);
+    assert!(summary["blood"]["pairs"][0]["plain_rechecked"].is_null());
+}
+
 fn points(d: &V, number: usize) -> BTreeMap<String, V> {
     let mut groups: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     let mut seen = BTreeSet::new();
@@ -293,4 +447,89 @@ fn stable_interval() {
     let data = (0..30).map(f64::from).collect::<Vec<_>>();
     assert_eq!(bootstrap(&data, 42), bootstrap(&data, 42));
     assert_eq!(bootstrap(&[5.; 20], 42), Some([5., 5.]));
+}
+
+// Compare the cost of reaching the same numbered test verdict. The extra
+// check is part of the defensive prefix, including the very first verdict.
+fn repair_pairs(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["step"] == 0 && r["operation"] == "check" {
+            continue;
+        }
+        let arm = match text(&r["kind"]) {
+            "repair-developer" => 0,
+            "repair-defensive" => 1,
+            _ => continue,
+        };
+        let key = (r["iteration"].as_u64(), text(&r["workload"]));
+        blocks
+            .entry(key)
+            .or_insert_with(|| [Vec::new(), Vec::new()])[arm]
+            .push(r);
+    }
+    let mut pairs = vec![];
+    for ((iteration, workload), [direct, checked]) in blocks {
+        if direct.len() != 4
+            || checked.len() != 5
+            || direct[0]["revision"] != checked[0]["revision"]
+            || !direct[1]["revision"].is_string()
+            || checked[1]["operation"] != "check"
+            || direct[1..]
+                .iter()
+                .chain(&checked[1..])
+                .any(|r| r["revision"] != direct[1]["revision"])
+            || direct[1..].iter().zip(&checked[2..]).any(|(a, b)| {
+                a["operation"] != "test"
+                    || b["operation"] != "test"
+                    || a["tests"]["outcomes"] != b["tests"]["outcomes"]
+            })
+        {
+            continue;
+        }
+        let mut direct_ns = 0;
+        let mut checked_ns = checked[1]["elapsed_ns"].as_i64().unwrap();
+        let mut prefixes = vec![];
+        for (a, b) in direct[1..].iter().zip(&checked[2..]) {
+            direct_ns += a["elapsed_ns"].as_i64().unwrap();
+            checked_ns += b["elapsed_ns"].as_i64().unwrap();
+            prefixes.push(json!({"direct_ns":direct_ns,"checked_ns":checked_ns,"saving_ns":direct_ns-checked_ns}));
+        }
+        pairs.push(json!({"iteration":iteration,"workload":workload,"prefixes":prefixes}));
+    }
+    let mut stats = vec![];
+    if !pairs.is_empty() {
+        for index in 0..3usize {
+            let mut measures = json!({"attempts":index+1});
+            for metric in ["direct_ns", "checked_ns", "saving_ns"] {
+                measures[metric] = bench::stats(
+                    pairs
+                        .iter()
+                        .map(|p| p["prefixes"][index][metric].as_f64().unwrap())
+                        .collect(),
+                );
+            }
+            stats.push(measures);
+        }
+    }
+    json!({"blocks":pairs,"statistics":stats})
+}
+
+#[test]
+fn repair_pair_requires_matching_sources_and_includes_check() {
+    let mut rows = vec![];
+    for (kind, n) in [("repair-developer", 4), ("repair-defensive", 5)] {
+        for i in 0..n {
+            let check = n == 5 && i == 1;
+            rows.push(json!({"kind":kind,"iteration":0,"workload":"m","revision":if i==0{"base"}else{"broken"},
+                "operation":if check{"check"}else{"test"},"elapsed_ns":if i==0{1000}else if check{15}else if n==4{10}else{2}}));
+        }
+    }
+    let analyze = |v: &[V]| repair_pairs(&v.iter().collect::<Vec<_>>());
+    let result = analyze(&rows);
+    assert_eq!(result["blocks"][0]["prefixes"][0]["saving_ns"], -7);
+    assert_eq!(result["blocks"][0]["prefixes"][2]["saving_ns"], 9);
+    assert_eq!(analyze(&rows[..8])["blocks"], json!([]));
+    rows[8]["revision"] = json!("other");
+    assert_eq!(analyze(&rows)["blocks"], json!([]));
 }

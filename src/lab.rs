@@ -190,6 +190,7 @@ pub struct Run {
     pub answer: V,
     pub timeout: u64,
     blood_ready: bool,
+    query_profile: bool,
     log_error: Option<std::io::Error>,
     pub trial: Option<(String, u32, bool)>,
 }
@@ -280,6 +281,7 @@ impl Run {
             answer: json!({"id":id}),
             timeout: a.timeout,
             blood_ready,
+            query_profile: a.pressure.query_profile,
             trial: None,
             log_error: None,
         })
@@ -328,6 +330,7 @@ impl Run {
                 "CARGO_BUILD_JOBS",
                 "CARGO_BUILD_TARGET_DIR",
                 "CARGO_BUILD_BUILD_DIR",
+                "BLOOD_QUERY_PROFILE",
                 "BLOOD_OBJ_CACHE",
                 "BLOOD_PKG_CACHE",
                 "BLOOD_NO_VERDICT_CACHE",
@@ -336,6 +339,9 @@ impl Run {
                 "BLOOD_TEST_ALL_REACHING",
             ] {
                 c.env_remove(key);
+            }
+            if self.query_profile && args[0] == "blood" {
+                c.env("BLOOD_QUERY_PROFILE", "1");
             }
             c.env("CARGO_BUILD_BUILD_DIR", cache.join("target"));
         }

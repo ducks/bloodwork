@@ -19,6 +19,8 @@ bundles. No submission, publishing or model access is involved.
 |---|---|---|
 | A Resting Pressure | baseline | version, check, debug, release and test baselines |
 | B The Paper Cut | paper-cut | seven isolated edits with fresh baselines |
+| B follow-up | comments | one-byte marker control, see COMMENTS.md |
+| B text revisions | revisions | existing comment text on private and public constants, see REVISIONS.md |
 | C Open Heart Surgery | surgery | constants, signatures, records, modules and rename |
 | D Hypertension | scaling | N, 2N, 4N with E06 then E09 |
 | E Circulatory Problems | topology | eight logical graphs with E06 then E09 |
@@ -32,3 +34,17 @@ bundles. No submission, publishing or model access is involved.
 
 The smoke profile intentionally has very few samples per cell. Public findings
 need an independent review of coverage, configuration and artifacts.
+
+For the isolated compiler intervention on 0.0.23, see backport/README.md.
+It is opt-in and does not change the default toolchain.
+
+The enum-docs probe tests a separate documentation-only optimization
+against upstream 65572218 and a missing-match regression. See
+enum-docs/README.md for the local patch and its limits.
+
+For a payload enum whose derived ordering changes under a variant
+reorder, see reorder/README.md. This standalone correctness probe compares
+native output, assertion failures and test reuse across edits and repair.
+
+For the cost of retrying unchanged failures versus checking first,
+see repair-loop/README.md. Use --experiment repair-loop --language blood.

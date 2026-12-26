@@ -71,6 +71,28 @@ fn pressure_ownership_and_limits() {
     let p = temp.path();
     cli(&["study", "plan", "BW-002", "--max-modules", "2"], p, 2);
     cli(&["study", "plan", "BW-002", "--topology", "bogus"], p, 2);
+    cli(&["study", "plan", "BW-002", "--query-profile"], p, 2);
+    let comments: serde_json::Value = serde_json::from_slice(
+        &cli(
+            &[
+                "study",
+                "plan",
+                "BW-002",
+                "--experiment",
+                "comments",
+                "--language",
+                "blood",
+                "--query-profile",
+            ],
+            p,
+            0,
+        )
+        .stdout,
+    )
+    .unwrap();
+    assert_eq!(comments["jobs"][0]["edits"][0], "E21");
+    assert_eq!(comments["jobs"][1]["edits"][0], "E04");
+    assert_eq!(comments["limits"]["query_profile"], true);
     cli(&["study", "generate", "BW-002", "--dry-run"], p, 0);
     let dir = p.join("pressure-generated");
     assert!(!dir.exists());

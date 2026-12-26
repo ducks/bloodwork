@@ -1,0 +1,54 @@
+<div class="page-heading note">
+    <div class="mono label"><a class="text-link" href="blood-pressure.html">Blood Pressure</a> / BW-002.2 · <time datetime="2026-12-26">26 Dec 2026</time></div>
+    <h1>The Cost of Being Wrong</h1>
+</div>
+<section class="sheet">
+    <div>
+        <h2>96 cached passes, one fresh failure</h2>
+        <p>We reversed two variants in a Blood enum. That reversed their derived ordering and broke exactly one of 97 tests. Then we ran the tests again without touching a file.</p>
+        <p>Blood reran the failing assertion and reused the other 96 passes. Yet the driver could still repeat a full import before running that one test. The test counters told us which answers survived. To see the work Blood did before testing, we needed the driver’s query profile.</p>
+    </div>
+    <div>
+        <h2>Was the failure itself expensive?</h2>
+        <p>We kept the failing assertion and changed how we broke it. On Blood 0.0.23, flipping a comparison inside a function let the driver use <code>checkout_edit</code> twice. Reordering the enum sent it through <code>full</code> twice. Both edits produced the same test verdicts in this two-test probe.</p>
+        <p>What if the driver could recognize a reorder of the same public, fieldless variants? It could keep the existing names and still update the order seen by code that depends on it.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>Less CPU time, an uncertain wait</h2>
+        <p>We compared two development builds on a 10,955-line synthetic project. Both included our documentation change. Only the candidate included the first reorder prototype.</p>
+        <p>The candidate used less CPU time and lower peak memory in all 16 paired comparisons. But for the developer who simply retried the test three times, it finished sooner in only <b>two of four pairs</b>.</p>
+        <p>The same control build took 52 seconds and 18 seconds for identical retry sequences in one session. Background load varied. An attempt at session three ran out of disk space. We kept the partial log, excluded that unmatched attempt and restarted the session.</p>
+    </div>
+    <div>
+        <table class="measurements">
+            <caption class="mono">Control → prototype · medians of 4 blocks each</caption>
+            <thead><tr><th scope="col">Workflow</th><th scope="col">CPU (s)</th><th scope="col">Peak RSS (MiB)</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Retry</th><td>29.7 → 19.4</td><td>499 → 318</td></tr>
+                <tr><th scope="row">Check first</th><td>25.3 → 22.0</td><td>385 → 290</td></tr>
+                <tr><th scope="row">Repair</th><td>33.7 → 19.3</td><td>497 → 316</td></tr>
+                <tr><th scope="row">Passing</th><td>14.7 → 8.6</td><td>496 → 316</td></tr>
+            </tbody>
+        </table>
+        <p>Each workflow started with a fresh cache and one excluded passing test run. We summed user and system CPU time and took the largest process memory peak across subsequent commands.</p>
+        <p>“Check first” adds a check before three retries. “Repair” tries a wrong fix and then a correct one. “Passing” gets it right on the first edit. We scripted every step. No AI model ran.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>Upstream changed during the study</h2>
+        <p>After <a class="text-link" href="https://github.com/anomalyco/blood/pull/7034">Blood change #7034</a>, the command that populated the project cache mattered. At revision <code>1e9b6be</code>, starting with a passing test let the unchanged retry take the incremental path with zero edits.</p>
+        <p>Starting with <code>blood check</code> before the passing test still produced two full imports. The <a class="text-link" href="https://github.com/ducks/blood/commit/3395c7012c1fbbc1437e21bdf4a36c5f37718b05">revised candidate</a> used the incremental path twice in both setups. It reapplied one edit on each retry, which could cost more than upstream’s zero-edit retry.</p>
+        <p>The table covers the earlier prototype. Measuring the revised patch on optimized builds is still open.</p>
+    </div>
+    <div>
+        <h2>Repeat the experiment</h2>
+        <p>Linux x86-64 · i7-7700K · four workers. We ran control, prototype, prototype, control with two blocks per session. The blocks share a machine and session history. We collected query profiles separately from timings.</p>
+        <p><a class="text-link" href="repair-loop.json">136 completed-session observations and pairs (JSON)</a></p>
+        <p><a class="text-link" href="https://github.com/ducks/bloodwork/tree/e96622ea146c4bc345b5dbece4280600f1d6afd6/studies/BW-002/repair-loop">Reproduction scripts, interruption details and analysis</a></p>
+        <p><a class="text-link" href="https://github.com/anomalyco/blood/issues/7881">Minimal reproducer · Blood issue #7881 ↗</a></p>
+        <a class="text-link" href="enum-docs.html">Previous · The Cost of Changing Nothing</a>
+    </div>
+</section>

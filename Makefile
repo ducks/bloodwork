@@ -82,7 +82,7 @@ PROFILE ?= smoke
 SEED ?= 42
 PRESSURE = $(BW) study
 PARGS = $(if $(filter microscopic small medium large enormous pathological multi-million,$(PROFILE)),--project-size $(PROFILE),--profile $(PROFILE)) --seed $(SEED) $(if $(LANGUAGE),--language $(LANGUAGE)) $(if $(EDITS),--edits $(EDITS)) $(if $(TOPOLOGY),--topology $(TOPOLOGY)) $(if $(EDIT),--edit $(EDIT)) $(FLAGS)
-PRESSURE_CASES = baseline paper-cut surgery scaling topology stress cache triage diagnostics recovery soft-serve cost
+PRESSURE_CASES = baseline paper-cut comments revisions surgery scaling topology stress cache triage diagnostics recovery soft-serve cost
 .PHONY: blood-pressure pressure-demo pressure-test pressure-plan pressure-generate pressure-smoke pressure-report pressure-export pressure-clean $(addprefix pressure-,$(PRESSURE_CASES))
 blood-pressure: pressure-smoke ## Run BW-002 with safe defaults
 pressure-demo: ## Quick incremental compiler pair

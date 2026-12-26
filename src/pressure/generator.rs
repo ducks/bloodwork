@@ -1,5 +1,7 @@
 use super::*;
 use std::collections::BTreeSet;
+pub const REVISIONS: [&str; 4] = ["E22", "E23", "E24", "E25"];
+
 pub type Files = BTreeMap<String, String>;
 #[derive(Serialize, Clone)]
 pub struct Model {
@@ -142,6 +144,12 @@ impl Model {
                 .render(lang, "E00", 0, 0);
         }
         let rust = lang == "rust";
+        let repair = matches!(edit, "ordered" | "reverse" | "wrong-fix" | "fixed");
+        let enum_docs = edit == "E26" || repair;
+        ensure!(
+            !enum_docs || (!rust && self.topology == "heart" && target == 0),
+            "E26 requires the Blood heart hub"
+        );
         let ext = if rust { "rs" } else { "blood" };
         let sep = if rust { "::" } else { "." };
         let root = if rust { "crate" } else { "probe" };
@@ -192,12 +200,47 @@ impl Model {
             s += match e {
                 "E02" => "   \n",
                 "E03" => "// normalize a record\n",
+                "E21" => "//  Input offset\n",
                 "E04" => "/// Input offset\n",
                 _ => "",
             };
-            s += &format!(
-                "pub const OFFSET: u64 = {offset}{semi}\nconst BIAS: u64 = {bias}{semi}\n"
-            );
+            s += &format!("pub const OFFSET: u64 = {offset}{semi}\n");
+            if REVISIONS.contains(&e) {
+                let marker = if matches!(e, "E23" | "E25") {
+                    "///"
+                } else {
+                    "// "
+                };
+                let label = if round == 0 { "A" } else { "B" };
+                s += &format!("{marker} Adjustment {label}\n");
+                if matches!(e, "E24" | "E25") {
+                    s += "pub ";
+                } else if !rust {
+                    s += "priv ";
+                }
+            }
+            s += &format!("const BIAS: u64 = {bias}{semi}\n");
+            if e == "E26" {
+                s += &format!(
+                    "/// Adjustment revision {round:04}\npub enum Adjustment {{ Fixed, Double }}\n"
+                );
+            }
+            if repair && i == target {
+                let variants = if edit == "ordered" {
+                    "Fixed, Double"
+                } else {
+                    "Double, Fixed"
+                };
+                let cmp = match edit {
+                    "wrong-fix" => "Equal",
+                    "fixed" => "Greater",
+                    _ => "Less",
+                };
+                s += &format!(
+                    "@derive(std.Eq, std.Ord, Copy)\npub enum Adjustment {{ {variants} }}\npriv fn fixed_first() -> bool {{\n    std.Ord.cmp(Adjustment.Fixed, Adjustment.Double) is .{cmp}\n}}\ntest \"fixed priority\" {{ assert fixed_first() }}\n"
+                );
+                tests += 1;
+            }
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
             s += &format!("pub struct Input {{ pub value: u64{extra} }}\n");
             if matches!(e, "generic-control" | "E18") {
@@ -219,6 +262,16 @@ impl Model {
                         0
                     };
                 score = (score * factor + bias) % 65521;
+                if enum_docs && j == 0 {
+                    // The hub's public enum is consumed in every arithmetic module.
+                    s += &format!(
+                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.Adjustment.Fixed }} else {{ probe.m0.Adjustment.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
+                    );
+                    if offset % 2 == 1 {
+                        score = (score + 1) % 65521;
+                    }
+                    continue;
+                }
                 s += &format!(
                     "fn step{j}(x: u64) -> u64 {{\n    (x * {factor} + BIAS) % 65521\n}}\n"
                 );
@@ -288,7 +341,7 @@ impl Model {
             .sum();
         Ok((
             files,
-            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules,"functions":self.modules*(self.functions+2)+1+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
+            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(repair)+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
         ))
     }
 }
@@ -345,6 +398,82 @@ mod tests {
         assert!(Model::new("cycle", 5, 2, 42).is_err());
     }
     #[test]
+    fn repair_revisions_keep_the_arithmetic_and_test_constant() {
+        let model = Model::new("heart", 4, 2, 42).unwrap();
+        let render = |edit| model.render("blood", edit, 0, 0).unwrap();
+        let (base, initial) = render("ordered");
+        assert_eq!(initial["tests"], 5);
+        for (edit, cmp) in [
+            ("reverse", "Less"),
+            ("wrong-fix", "Equal"),
+            ("fixed", "Greater"),
+        ] {
+            let (files, info) = render(edit);
+            assert_eq!(info, initial);
+            let mut expected = base.clone();
+            let hub = expected.get_mut("m0.blood").unwrap();
+            *hub = hub
+                .replace("Fixed, Double", "Double, Fixed")
+                .replace("is .Less", &format!("is .{cmp}"));
+            assert_eq!(files, expected);
+        }
+        assert!(model.render("rust", "ordered", 0, 0).is_err());
+    }
+
+    #[test]
+    fn enum_revision_changes_only_the_hub_docs() {
+        let m = Model::new("heart", 4, 2, 42).unwrap();
+        let (base, metrics) = m.render("blood", "E26", 0, 0).unwrap();
+        assert_eq!(metrics["expected"], 41146);
+        assert_eq!(metrics["types"], 5);
+        for i in 0..4 {
+            assert!(base[&format!("m{i}.blood")].contains("probe.m0.Adjustment.Fixed"));
+        }
+        for step in 1..=6 {
+            let (next, info) = m.render("blood", "E26", 0, step).unwrap();
+            assert_eq!(info, metrics);
+            let mut restored = next;
+            let hub = restored.get_mut("m0.blood").unwrap();
+            assert!(hub.contains(&format!("/// Adjustment revision {step:04}")));
+            *hub = hub.replace(&format!("revision {step:04}"), "revision 0000");
+            assert_eq!(restored, base);
+        }
+        assert!(m.render("rust", "E26", 0, 1).is_err());
+    }
+
+    #[test]
+    fn existing_comment_changes_one_byte() {
+        let m = Model::new("heart", 4, 2, 42).unwrap();
+        for lang in ["rust", "blood"] {
+            for edit in REVISIONS {
+                let (a, x) = m.render(lang, edit, 0, 0).unwrap();
+                let (b, y) = m.render(lang, edit, 0, 1).unwrap();
+                let marker = if matches!(edit, "E23" | "E25") {
+                    "///"
+                } else {
+                    "// "
+                };
+                let scope = match (edit, lang) {
+                    ("E24" | "E25", _) => "pub ",
+                    (_, "blood") => "priv ",
+                    _ => "",
+                };
+                let needle = format!("{marker} Adjustment A\n{scope}const BIAS");
+                assert_eq!(
+                    a.values()
+                        .map(|v| v.matches(&needle).count())
+                        .sum::<usize>(),
+                    1
+                );
+                for (path, text) in a {
+                    assert_eq!(b[&path], text.replace("Adjustment A", "Adjustment B"));
+                }
+                assert_eq!(x["expected"], y["expected"]);
+            }
+        }
+    }
+
+    #[test]
     fn revisions() {
         let m = Model::new("heart", 4, 2, 42).unwrap();
         assert_eq!(m.target("hub").unwrap(), 0);
@@ -352,6 +481,18 @@ mod tests {
         for lang in ["rust", "blood"] {
             let (base, info) = m.render(lang, "E00", 0, 0).unwrap();
             assert_eq!(info["expected"], 41120);
+            let (plain, a) = m.render(lang, "E21", 0, 1).unwrap();
+            let (doc, b) = m.render(lang, "E04", 0, 1).unwrap();
+            assert_eq!(a["expected"], info["expected"]);
+            assert_eq!(b["expected"], info["expected"]);
+            let mut diff = vec![];
+            assert!(plain.keys().eq(doc.keys()));
+            for (path, source) in &plain {
+                let other = &doc[path];
+                assert_eq!(source.len(), other.len());
+                diff.extend(source.bytes().zip(other.bytes()).filter(|(x, y)| x != y));
+            }
+            assert_eq!(diff, [(b' ', b'/')]);
             let tmp = tempfile::tempdir().unwrap();
             apply(tmp.path(), &Files::new(), &base).unwrap();
             for id in 0..=17 {
