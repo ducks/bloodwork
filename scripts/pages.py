@@ -18,11 +18,13 @@ PAGES = {
     "enum-docs.html": ("The Cost of Changing Nothing", "What a one-digit documentation edit cost Blood across 96 modules."),
     "repair-loop.html": ("The Cost of Being Wrong", "Why Blood could reuse 96 passing tests and still repeat a full import."),
     "remembering.html": ("The Cost of Remembering", "After an enum reorder, the first command in a Blood session changed which compiler build came out ahead after 50 retries."),
+    "scaling.html": ("When Does Size Matter?", "We repeated the same failed test across four project sizes. At 96 modules, the CPU lead changed hands by retry seven."),
     "bad-blood.html": ("Bad Blood", "Seven invalid programs and the diagnostics they triggered."),
     "methodology.html": ("Methodology", "How Bloodwork designs experiments, checks results and reports uncertainty."),
     "source.html": ("Source & reproduction", "Set up Bloodwork, run a study and verify the saved results."),
 }
 FILES = {
+    "scaling.json", "assets/scale-16.svg", "assets/scale-48.svg", "assets/scale-96.svg",
     "style.css", "observations.json", "pressure.json", "enum-docs.json", "repair-loop.json",
     "assets/inter.woff2", "assets/hero.webp", "assets/inter-OFL.txt",
     "remembering.json", "assets/remembering.svg", "assets/drone.webp", "assets/drop.svg",
