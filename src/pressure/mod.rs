@@ -261,6 +261,10 @@ fn plan(a: &mut Args) -> Result<V> {
                     | "E19"
                     | "E20"
                     | "E21"
+                    | "E22"
+                    | "E23"
+                    | "E24"
+                    | "E25"
                     | "unknown"
                     | "arity"
                     | "mutant"
@@ -283,6 +287,11 @@ fn plan(a: &mut Args) -> Result<V> {
         if want("comments") {
             for e in ["E21", "E04"] {
                 add(key, n, "comments", vec![e])?
+            }
+        }
+        if want("revisions") {
+            for edit in REVISIONS {
+                add(key, n, "revisions", vec![edit])?
             }
         }
         if want("surgery") {

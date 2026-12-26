@@ -1,5 +1,7 @@
 use super::*;
 use std::collections::BTreeSet;
+pub const REVISIONS: [&str; 4] = ["E22", "E23", "E24", "E25"];
+
 pub type Files = BTreeMap<String, String>;
 #[derive(Serialize, Clone)]
 pub struct Model {
@@ -196,9 +198,22 @@ impl Model {
                 "E04" => "/// Input offset\n",
                 _ => "",
             };
-            s += &format!(
-                "pub const OFFSET: u64 = {offset}{semi}\nconst BIAS: u64 = {bias}{semi}\n"
-            );
+            s += &format!("pub const OFFSET: u64 = {offset}{semi}\n");
+            if REVISIONS.contains(&e) {
+                let marker = if matches!(e, "E23" | "E25") {
+                    "///"
+                } else {
+                    "// "
+                };
+                let label = if round == 0 { "A" } else { "B" };
+                s += &format!("{marker} Adjustment {label}\n");
+                if matches!(e, "E24" | "E25") {
+                    s += "pub ";
+                } else if !rust {
+                    s += "priv ";
+                }
+            }
+            s += &format!("const BIAS: u64 = {bias}{semi}\n");
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
             s += &format!("pub struct Input {{ pub value: u64{extra} }}\n");
             if matches!(e, "generic-control" | "E18") {
@@ -345,6 +360,38 @@ mod tests {
         assert!(Model::new("heart", 1, 2, 42).is_err());
         assert!(Model::new("cycle", 5, 2, 42).is_err());
     }
+    #[test]
+    fn existing_comment_changes_one_byte() {
+        let m = Model::new("heart", 4, 2, 42).unwrap();
+        for lang in ["rust", "blood"] {
+            for edit in REVISIONS {
+                let (a, x) = m.render(lang, edit, 0, 0).unwrap();
+                let (b, y) = m.render(lang, edit, 0, 1).unwrap();
+                let marker = if matches!(edit, "E23" | "E25") {
+                    "///"
+                } else {
+                    "// "
+                };
+                let scope = match (edit, lang) {
+                    ("E24" | "E25", _) => "pub ",
+                    (_, "blood") => "priv ",
+                    _ => "",
+                };
+                let needle = format!("{marker} Adjustment A\n{scope}const BIAS");
+                assert_eq!(
+                    a.values()
+                        .map(|v| v.matches(&needle).count())
+                        .sum::<usize>(),
+                    1
+                );
+                for (path, text) in a {
+                    assert_eq!(b[&path], text.replace("Adjustment A", "Adjustment B"));
+                }
+                assert_eq!(x["expected"], y["expected"]);
+            }
+        }
+    }
+
     #[test]
     fn revisions() {
         let m = Model::new("heart", 4, 2, 42).unwrap();

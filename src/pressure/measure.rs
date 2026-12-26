@@ -382,6 +382,10 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
                     f,
                     json!({"workload":"soft-serve","tests":1+index,"source_lines_including_manifest":lines}),
                 )
+            } else if index == 0
+                && let Some(id) = j["edits"][0].as_str().filter(|e| REVISIONS.contains(e))
+            {
+                m.render(lang, id, target, 0)?
             } else {
                 let revision_edit = if index == 0 && j["edits"][0] == "E18" {
                     "generic-control"
@@ -432,6 +436,14 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
             "{kind}/{}/{}/{lang}/{index}-{edit}-{cache}-{op}",
             m.topology, m.modules
         );
+        // Baselines already contain different comments and visibility.
+        let name = if index == 0
+            && let Some(arm) = j["edits"][0].as_str().filter(|e| REVISIONS.contains(e))
+        {
+            format!("{name}-{arm}")
+        } else {
+            name
+        };
         let mut row = r.exec(
             &name,
             &dir,
@@ -521,6 +533,13 @@ pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
             if let [i, j] = positions[..] {
                 jobs.swap(i, j);
             }
+        }
+        // Balanced Latin square. Every condition occupies each position once
+        // and follows every other condition once per four measured blocks.
+        if let Some(first) = jobs.iter().position(|(_, j)| j["kind"] == "revisions") {
+            let block = iteration.wrapping_sub(a.warmup) as usize % 4;
+            let order = [0, 1, 3, 2].map(|offset| jobs[first + (offset + block) % 4]);
+            jobs[first..first + 4].copy_from_slice(&order);
         }
         for (idx, j) in jobs {
             let pair = format!("{iteration}-{idx}");
