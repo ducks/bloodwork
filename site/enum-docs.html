@@ -1,0 +1,45 @@
+<div class="page-heading note">
+    <div class="mono label"><a class="text-link" href="blood-pressure.html">Blood Pressure</a> / BW-002.1 · <time datetime="2026-12-26">26 Dec 2026</time></div>
+    <h1>The Cost of Changing Nothing</h1>
+</div>
+<section class="sheet">
+    <div>
+        <h2>One digit in a comment</h2>
+        <p>We changed <code>0000</code> to <code>0001</code> in the documentation above an enum. The program still printed <b>4569826</b>. Blood reported rechecking one definition. Why did a warm check take over three seconds?</p>
+        <p>Blood stores documentation alongside the definition. Changing it gave the compiler a different stored form. The driver could update some kinds of definitions in place, but an enum sent it back through a full import.</p>
+        <p>That distinction matters when reading compiler counters. A count of one tells us how many definitions Blood rechecked. It leaves out the work of preparing the project for that check.</p>
+    </div>
+    <table class="measurements">
+        <caption class="mono">Median warm check · 6 edits per session</caption>
+        <thead><tr><th scope="col">Session</th><th scope="col">Build</th><th scope="col">Time (ms)</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">01</th><td>Control</td><td>3,445.80</td></tr>
+            <tr><th scope="row">02</th><td>Patched</td><td>121.86</td></tr>
+            <tr><th scope="row">03</th><td>Patched</td><td>115.47</td></tr>
+            <tr><th scope="row">04</th><td>Control</td><td>3,103.88</td></tr>
+        </tbody>
+    </table>
+</section>
+<section class="sheet">
+    <div>
+        <h2>What if we kept the import?</h2>
+        <p>We made a temporary copy of the edited definition, put back the old documentation and compared its encoded bytes with the original. An exact match let Blood update the real definition in place, including the new documentation.</p>
+        <p>In a two-variant example, both builds displayed the new text. Adding a third variant still triggered a full import and the expected error in a caller that handled only two cases.</p>
+        <p>Then we generated a 10,951-line project where all 96 modules used the enum. Across 12 successive edits per build, the median check fell from <b>3,218 ms to 119 ms</b>. Both builds still reported one rechecked definition per edit. All 28 executable checks returned the expected value.</p>
+    </div>
+    <div>
+        <h2>Where the result stops</h2>
+        <p>We used two development builds of Blood at <code>65572218</code> on one Linux i7-7700K with four workers. Each session started fresh, then kept its cache through a cold check, an unchanged check and six edits. Edits shared state within each session. Cold and unchanged checks showed no comparable gain.</p>
+        <p>Our first comparison stopped because a compiler-specific store key changed the roots hash. We checked that hash within each build and compared source, compiler answers, diagnostics and output across builds. We kept every sample.</p>
+        <p>This measures a synthetic documentation workload. Changing the order of variants can change the program itself.</p>
+        <a class="text-link" href="repair-loop.html">Next · The Cost of Being Wrong →</a>
+    </div>
+</section>
+<section class="sheet">
+    <h2>Repeat the experiment</h2>
+    <div>
+        <p><a class="text-link" href="enum-docs.json">88 command observations and paired results (JSON)</a></p>
+        <p><a class="text-link" href="https://github.com/ducks/bloodwork/tree/e96622ea146c4bc345b5dbece4280600f1d6afd6/studies/BW-002/enum-docs">Build instructions, patch and campaign protocol</a></p>
+        <a class="text-link" href="https://github.com/anomalyco/blood/issues/7021">Blood issue #7021 ↗</a>
+    </div>
+</section>
