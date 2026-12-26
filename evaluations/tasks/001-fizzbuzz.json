@@ -1,0 +1,26 @@
+{
+  "id": "001-fizzbuzz",
+  "problem": "Map integers to strings. Replace multiples of 3 by Fizz, 5 by Buzz, both by FizzBuzz.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        1,
+        3,
+        5
+      ],
+      "output": [
+        "1",
+        "Fizz",
+        "Buzz"
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

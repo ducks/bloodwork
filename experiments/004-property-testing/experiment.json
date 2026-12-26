@@ -1,0 +1,10 @@
+{
+  "id": "004",
+  "name": "property-testing",
+  "question": "Does rounding down lose a page?",
+  "hypothesis": "Seed zero exposes a short last page only in the mutant.",
+  "limits": "Rows below 1000.",
+  "timeout": 60,
+  "procedure": "make experiment ID=004",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

@@ -1,0 +1,13 @@
+namespace probe
+
+fn expired(end: u64) -> bool needs { std.sys.Clock } { std.sys.Clock.now() >= end }
+test "leases" {
+    provide { std.sim.SimClockStore, std.sim.SimClock } {
+        for tick in 0..4u64 {
+            for end in [2000000u64, 2000000u64, 3000000u64] {
+                assert expired(end) == (tick * 1000000 >= end)
+            }
+            std.sys.Clock.sleep(std.time.millis(1))
+        }
+    }
+}

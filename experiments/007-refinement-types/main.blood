@@ -1,0 +1,16 @@
+namespace probe
+
+type Percent = u64 where self <= 100
+type Battery = u64 where self <= 100
+type Retry = u64 where self <= 3
+type Quantity = u64 where self > 0
+type Capacity = u64 where self != 0
+fn level(p: Percent) -> Percent { p }
+test "ranges" {
+    assert level(100) == 100
+    assert Percent.check(101) is .None
+    assert Retry.check(4) is .None
+    assert Battery.check(101) is .None
+    assert Quantity.check(0) is .None
+    assert Capacity.check(0) is .None
+}

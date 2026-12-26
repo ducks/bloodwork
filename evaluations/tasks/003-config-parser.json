@@ -1,0 +1,20 @@
+{
+  "id": "003-config-parser",
+  "problem": "Return a JSON object for newline separated key=value pairs. Trim ASCII spaces, ignore lines without =, split on the first = and keep the last duplicate.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": "a=1",
+      "output": {
+        "a": "1"
+      }
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

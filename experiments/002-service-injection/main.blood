@@ -1,0 +1,18 @@
+namespace probe
+
+fn size() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("size") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${size()}\n")?
+}
+test "substitute filesystem" {
+    provide { std.sys.MemFs } {
+        assert size() == 25
+        for value in ["", "bad", " 50\n"] {
+            std.sys.write_text("size", value)?
+            assert size() == (if value == " 50\n" { 50 } else { 25 })
+        }
+    }
+}

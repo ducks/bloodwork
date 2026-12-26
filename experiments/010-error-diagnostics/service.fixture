@@ -1,0 +1,2 @@
+namespace probe
+fn f() -> u64 { std.sys.Clock.now() }

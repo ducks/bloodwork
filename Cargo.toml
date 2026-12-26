@@ -1,0 +1,19 @@
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package]
+name = "bloodwork"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Jake Goldsborough"]
+
+[dependencies]
+anyhow = "1"
+serde = { version="1", features=["derive"] }
+serde_json = { version="1", features=["float_roundtrip"] }
+clap = {version="4", features=["derive"]}
+tempfile = "3"
+sha2 = "0.10"
+libc = "0.2"

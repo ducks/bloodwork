@@ -1,0 +1,25 @@
+{
+  "id": "007-percentiles",
+  "problem": "Given nonnegative integers, return nearest-rank [p50,p95,p99]. Empty samples yield three nulls.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        8,
+        1
+      ],
+      "output": [
+        1,
+        8,
+        8
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "pattern": "^[0-9]+-[0-9]+$",
+      "type": "string"
+    },
+    "utc_unix_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "config": {
+      "type": "object"
+    },
+    "cache": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "utc_unix_seconds",
+    "simulated",
+    "inputs",
+    "config",
+    "cache"
+  ]
+}

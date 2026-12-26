@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "019-empty-workload",
+  "drones": 1,
+  "timeout_ms": 5,
+  "max_attempts": 2,
+  "until_ms": 34000000000,
+  "max_events": 100000,
+  "events": []
+}

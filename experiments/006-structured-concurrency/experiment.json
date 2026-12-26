@@ -1,0 +1,10 @@
+{
+  "id": "006",
+  "name": "structured-concurrency",
+  "question": "Which VM task wins and how does a deadline propagate?",
+  "hypothesis": "Short arm wins and timeout is caught.",
+  "limits": "Deterministic VM only.",
+  "timeout": 60,
+  "procedure": "make experiment ID=006",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

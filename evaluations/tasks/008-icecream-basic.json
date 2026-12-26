@@ -1,0 +1,24 @@
+{
+  "id": "008-icecream-basic",
+  "problem": "One drone, all orders accepted at zero. Given durations in FIFO order, return each completion time.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        3,
+        1
+      ],
+      "output": [
+        3,
+        4
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

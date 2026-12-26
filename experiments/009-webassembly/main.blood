@@ -1,0 +1,11 @@
+namespace probe
+
+fn sum() -> u64 {
+    let total = 0u64
+    for i in 1..7u64 { total += i * 2 }
+    total
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${sum()}\n")?
+}
+test "compute" { assert sum() == 42 }

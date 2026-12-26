@@ -1,0 +1,27 @@
+{
+  "id": "006-expiring-lease",
+  "problem": "Given [deadline_ms, times_ms], return one expired boolean per timestamp. Expiration is inclusive.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        3,
+        [
+          1,
+          4
+        ]
+      ],
+      "output": [
+        false,
+        true
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

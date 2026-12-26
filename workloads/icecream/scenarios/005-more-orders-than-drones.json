@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "005-more-orders-than-drones",
+  "drones": 1,
+  "timeout_ms": 5,
+  "max_attempts": 2,
+  "until_ms": 34000000000,
+  "max_events": 100000,
+  "events": [
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 1,
+      "value": 3
+    },
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 2,
+      "value": 3
+    },
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 3,
+      "value": 3
+    },
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 4,
+      "value": 3
+    }
+  ]
+}

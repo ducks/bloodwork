@@ -1,0 +1,10 @@
+{
+  "id": "007",
+  "name": "refinement-types",
+  "question": "Do bounds survive a function call?",
+  "hypothesis": "Literals in range pass and check rejects outliers.",
+  "limits": "No symbolic arithmetic beyond range constraints.",
+  "timeout": 60,
+  "procedure": "make experiment ID=007",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

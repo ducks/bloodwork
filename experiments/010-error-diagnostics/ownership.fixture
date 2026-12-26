@@ -1,0 +1,2 @@
+namespace probe
+fn f(move x: str) -> u64 { let y = move x; x.len() + y.len() }

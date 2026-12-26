@@ -1,0 +1,70 @@
+ID ?= 001
+RUN ?= latest
+TASK ?= 004-fifo-queue
+FLAGS ?=
+ifndef BLOOD_VERIFY
+export PATH := $(CURDIR)/.tools:$(PATH)
+endif
+export BLOOD_TOOLCHAIN := local
+export BLOOD_TOOLCHAIN_AUTO := 0
+export BLOOD_CALLS := off
+BW = cargo run --quiet --locked --offline --
+OPT = cargo run --release --quiet --locked --offline --
+.PHONY: help doctor setup build release test test-rust test-blood check fmt fmt-check lint clean experiments experiment icecream compare verify bench bench-smoke report eval-dry-run ci docker-build docker-test dist schemas
+help: ## Show targets. Use FLAGS for additional CLI options
+	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "%-18s %s\n",$$1,$$2}' Makefile
+setup: ## Provision locked dependencies (network)
+	bash scripts/setup.sh
+doctor: ## Inspect host and tools
+	$(BW) doctor
+build: ## Build CLI
+	cargo build --locked --offline
+release: ## Optimize CLI
+	cargo build --locked --release --offline
+test-rust: ## Run offline Rust tests
+	cargo test --locked --workspace --offline
+test-blood: experiments ## Run all Blood probes and scheduler tests
+	@cache=$$(mktemp -d) && trap 'rm -rf "$$cache"' EXIT && cd workloads/icecream/blood && BLOOD_CACHE_DIR="$$cache" blood test
+test: test-rust test-blood ## Run both suites
+check: ## Type check Rust
+	cargo check --workspace --locked --offline
+fmt: ## Format Rust
+	cargo fmt --all
+fmt-check: ## Check Rust formatting
+	cargo fmt --all --check
+lint: ## Clippy and shellcheck
+	cargo clippy --workspace --offline --locked --all-targets -- -D warnings
+	shellcheck scripts/*.sh
+clean: ## Remove project build output only
+	rm -rf target dist
+experiments: ## Run all experiments
+	$(BW) experiments run --all $(FLAGS)
+experiment: ## Run one experiment (ID=002)
+	$(BW) experiments run $(ID) $(FLAGS)
+icecream: ## Run first scenario, optionally FLAGS='--language blood --trace'
+	$(BW) workloads run icecream $(FLAGS)
+compare: ## Differential test all scenarios
+	$(BW) workloads compare icecream $(FLAGS)
+verify: ## Replay invariants and explore bounded model
+	$(BW) verify icecream
+bench: ## Full sequential benchmark run (expensive)
+	$(OPT) bench run $(FLAGS)
+bench-smoke: ## Single validated runtime sample per language
+	$(OPT) bench run --smoke $(FLAGS)
+report: ## Render a saved report (RUN=latest)
+	$(BW) report $(RUN) $(FLAGS)
+eval-dry-run: ## Exercise mock evaluator (TASK=004-fifo-queue)
+	$(BW) eval dry-run $(TASK) --language blood
+schemas: build ## Validate JSON schemas and sample outputs
+	python3 scripts/validate.py
+ci: fmt-check lint test schemas verify compare bench-smoke eval-dry-run ## Local continuous integration
+docker-build: ## Build Linux Rust image
+	docker build -t bloodwork:local .
+docker-test: ## Run reference verification without networking
+	docker run --rm --network none bloodwork:local verify icecream
+dist: release ## Package host CLI, inputs and checksum
+	@set -eu; name=bloodwork-$$(target/release/bloodwork version)-$$(rustc -vV | awk '/^host:/{print $$2}'); \
+	mkdir -p dist; stage=$$(mktemp -d dist/.pack.XXXXXXXX); trap 'rm -rf "$$stage"' EXIT; \
+	mkdir "$$stage/$$name"; cp target/release/bloodwork "$$stage/$$name/"; \
+	cp -r rust-toolchain.toml Cargo.* flake.* nix src experiments benchmarks workloads evaluations schemas LICENSE README.md docs "$$stage/$$name/"; \
+	tar czf dist/$$name.tar.gz -C "$$stage" "$$name"; (cd dist && sha256sum $$name.tar.gz > $$name.tar.gz.sha256)

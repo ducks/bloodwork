@@ -1,0 +1,19 @@
+[
+  {
+    "input": [
+      null,
+      3,
+      2,
+      null,
+      4,
+      null,
+      null
+    ],
+    "output": [
+      null,
+      3,
+      2,
+      4
+    ]
+  }
+]

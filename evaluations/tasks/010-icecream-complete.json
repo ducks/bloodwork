@@ -1,0 +1,42 @@
+{
+  "id": "010-icecream-complete",
+  "problem": "Apply the supplied full Operation Soft Serve specification. Return [delivered, failed, cancelled, retries, stale, termination].",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": {
+        "version": 1,
+        "name": "001-single-order",
+        "drones": 1,
+        "timeout_ms": 5,
+        "max_attempts": 2,
+        "until_ms": 34000000000,
+        "max_events": 100000,
+        "events": [
+          {
+            "at_ms": 0,
+            "kind": "submit",
+            "id": 1,
+            "value": 3
+          }
+        ]
+      },
+      "output": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        "exhausted"
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant.",
+  "spec": true
+}

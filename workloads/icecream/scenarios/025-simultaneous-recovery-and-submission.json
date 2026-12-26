@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "025-simultaneous-recovery-and-submission",
+  "drones": 1,
+  "timeout_ms": 5,
+  "max_attempts": 2,
+  "until_ms": 34000000000,
+  "max_events": 100000,
+  "events": [
+    {
+      "at_ms": 0,
+      "kind": "fail",
+      "id": 1,
+      "value": 0
+    },
+    {
+      "at_ms": 1,
+      "kind": "recover",
+      "id": 1,
+      "value": 0
+    },
+    {
+      "at_ms": 1,
+      "kind": "submit",
+      "id": 1,
+      "value": 3
+    }
+  ]
+}

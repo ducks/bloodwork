@@ -1,0 +1,2 @@
+namespace probe.left
+pub fn read() -> u64 { probe.shared.read() + 1 }

@@ -1,0 +1,80 @@
+{
+  "compilation": {
+    "question": "What does a clean or repeated hello invocation cost?",
+    "profiles": [
+      "check",
+      "debug",
+      "release",
+      "test"
+    ]
+  },
+  "incremental": {
+    "question": "How many definitions and tests are revisited after each edit?",
+    "experiment": "008"
+  },
+  "execution": {
+    "question": "What does a new process cost through trace encoding?",
+    "cases": [
+      [
+        "queue-small",
+        4,
+        1,
+        false
+      ],
+      [
+        "queue-large",
+        500,
+        1,
+        false
+      ],
+      [
+        "one",
+        60,
+        1,
+        false
+      ],
+      [
+        "two",
+        60,
+        2,
+        false
+      ],
+      [
+        "ten",
+        60,
+        10,
+        false
+      ],
+      [
+        "failures",
+        60,
+        2,
+        true
+      ],
+      [
+        "burst",
+        200,
+        10,
+        false
+      ]
+    ]
+  },
+  "memory": {
+    "question": "What peak RSS does Blood report for a fresh check?",
+    "experiment": "001"
+  },
+  "binary-size": {
+    "question": "What is shipped in each hello binary?",
+    "profiles": [
+      "release"
+    ]
+  },
+  "verification": {
+    "question": "What does exploring the bounded model cost?",
+    "experiment": "005"
+  },
+  "diagnostics": {
+    "question": "How long does check take to reject each semantic error?",
+    "experiment": "010"
+  }
+}

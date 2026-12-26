@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "task": {
+      "type": "string"
+    },
+    "model": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "provider": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "model_version": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "harness": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "language": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "started_utc": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "completed_utc": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "input_tokens": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "output_tokens": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "cached_tokens": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "reasoning_tokens": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "cost": {
+      "type": [
+        "null",
+        "number"
+      ]
+    },
+    "pricing_version": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "tool_calls": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "compiler_invocations": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "compiler_errors": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "test_invocations": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "repair_attempts": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "first_compile_ms": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "first_public_pass_ms": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "acceptance_ms": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "acceptance_rate": {
+      "type": [
+        "null",
+        "number"
+      ]
+    },
+    "human_interventions": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "timed_out": {
+      "type": [
+        "null",
+        "boolean"
+      ]
+    },
+    "correct": {
+      "type": [
+        "null",
+        "boolean"
+      ]
+    },
+    "artifact_bytes": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "condition": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "documentation_sha256": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "skill_sha256": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "token_budget": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "context_window": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    },
+    "wall_budget_s": {
+      "type": [
+        "null",
+        "integer"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "simulated",
+    "task",
+    "model",
+    "provider",
+    "model_version",
+    "harness",
+    "language",
+    "started_utc",
+    "completed_utc",
+    "input_tokens",
+    "output_tokens",
+    "cached_tokens",
+    "reasoning_tokens",
+    "cost",
+    "pricing_version",
+    "tool_calls",
+    "compiler_invocations",
+    "compiler_errors",
+    "test_invocations",
+    "repair_attempts",
+    "first_compile_ms",
+    "first_public_pass_ms",
+    "acceptance_ms",
+    "acceptance_rate",
+    "human_interventions",
+    "timed_out",
+    "correct",
+    "artifact_bytes",
+    "condition",
+    "documentation_sha256",
+    "skill_sha256",
+    "token_budget",
+    "context_window",
+    "wall_budget_s"
+  ],
+  "additionalProperties": false
+}

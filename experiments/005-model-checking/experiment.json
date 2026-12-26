@@ -1,0 +1,10 @@
+{
+  "id": "005",
+  "name": "model-checking",
+  "question": "Can a worker own two jobs?",
+  "hypothesis": "Only the mutant admits double ownership.",
+  "limits": "Two jobs with one retry each.",
+  "timeout": 60,
+  "procedure": "make experiment ID=005",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

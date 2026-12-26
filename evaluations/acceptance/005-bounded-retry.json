@@ -1,0 +1,16 @@
+[
+  {
+    "input": [
+      2,
+      [
+        false,
+        false,
+        true
+      ]
+    ],
+    "output": [
+      2,
+      false
+    ]
+  }
+]

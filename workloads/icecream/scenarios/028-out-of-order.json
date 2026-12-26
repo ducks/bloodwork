@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "028-out-of-order",
+  "drones": 2,
+  "timeout_ms": 5,
+  "max_attempts": 2,
+  "until_ms": 34000000000,
+  "max_events": 100000,
+  "events": [
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 1,
+      "value": 4
+    },
+    {
+      "at_ms": 0,
+      "kind": "submit",
+      "id": 2,
+      "value": 1
+    }
+  ]
+}

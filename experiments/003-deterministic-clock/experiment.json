@@ -1,0 +1,10 @@
+{
+  "id": "003",
+  "name": "deterministic-clock",
+  "question": "Can the caller control lease expiry?",
+  "hypothesis": "All leases with the same deadline expire inclusively.",
+  "limits": "Nanosecond clock with millisecond advances.",
+  "timeout": 60,
+  "procedure": "make experiment ID=003",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

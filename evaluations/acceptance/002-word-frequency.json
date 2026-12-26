@@ -1,0 +1,9 @@
+[
+  {
+    "input": "  ONE\tone\nx",
+    "output": {
+      "one": 2,
+      "x": 1
+    }
+  }
+]

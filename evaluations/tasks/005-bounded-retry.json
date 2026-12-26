@@ -1,0 +1,27 @@
+{
+  "id": "005-bounded-retry",
+  "problem": "Given [cap, success flags], return [attempts, succeeded]. Stop at first true, input exhaustion or cap.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        2,
+        [
+          false,
+          true
+        ]
+      ],
+      "output": [
+        2,
+        true
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

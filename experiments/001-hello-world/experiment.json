@@ -1,0 +1,10 @@
+{
+  "id": "001",
+  "name": "hello-world",
+  "question": "Can a new package run in both profiles?",
+  "hypothesis": "Both executables print hello.",
+  "limits": "Native host only.",
+  "timeout": 60,
+  "procedure": "make experiment ID=001",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

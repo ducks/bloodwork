@@ -1,0 +1,7 @@
+namespace probe
+
+fn pages(n: u64) -> u64 { n / 25 }
+test "coverage" (seed: u64, mut random: std.Tape) {
+    let n = random.pick(1000)
+    assert pages(n) * 25 >= n
+}

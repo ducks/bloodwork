@@ -1,0 +1,10 @@
+{
+  "id": "008",
+  "name": "incremental-compilation",
+  "question": "What gets rechecked after a single edit?",
+  "hypothesis": "A no-change check rechecks fewer definitions.",
+  "limits": "Small fixed diamond only.",
+  "timeout": 60,
+  "procedure": "make experiment ID=008",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

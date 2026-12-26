@@ -1,0 +1,27 @@
+{
+  "id": "009-icecream-failures",
+  "problem": "One drone, one order, retries immediately. Given [attempt durations, timeout], return [elapsed, delivered]. Timers consume min(duration,timeout). A tie succeeds. Stop at success or exhaustion.",
+  "format": "One JSON value in and one JSON value out, as in the public test.",
+  "public": [
+    {
+      "input": [
+        [
+          4,
+          2
+        ],
+        3
+      ],
+      "output": [
+        5,
+        true
+      ]
+    }
+  ],
+  "dependencies": "standard library only",
+  "limits": {
+    "timeout_s": 5,
+    "memory_mib": 256,
+    "input_bytes": 65536
+  },
+  "rubric": "Exact JSON equality on every case within limits. Object key order is irrelevant."
+}

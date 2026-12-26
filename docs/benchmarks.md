@@ -1,0 +1,51 @@
+# Benchmark protocol
+
+`make bench-smoke` runs the four-order queue once per language without
+warmup. `make bench` runs all suites with one warmup and five measured
+iterations. Use FLAGS to override --language, --suite, --iterations,
+--warmup, --seed, --timeout in seconds or --output. Smoke takes precedence
+over iteration counts. Select cases in benchmarks/suites.json.
+
+| Suite | Unit of work |
+|---|---|
+| compilation | Fresh and repeated hello check, debug build, optimized build and test. Third unchanged check is labeled noop |
+| incremental | BW-008 with isolated edit trials |
+| execution | Same JSON bytes per implementation, output through trace encoding |
+| memory | Compiler-reported peak_rss_bytes on a fresh Blood check |
+| binary-size | As-built optimized hello, ldd on Linux, strip a disposable artifact |
+| verification | BW-005 and the separate Rust BFS |
+| diagnostics | BW-010 including expected failures |
+
+Run BW-009 for WASI sizes and gzip -n bytes. File sizes describe artifacts
+as emitted. Blood can already strip output. Rust uses rustc directly with
+-O for release. Its check emits metadata. Repeated rustc has no enabled
+incremental cache. Blood uses --dev or --release, a sealed standard store
+and an incremental query engine. Test invocation includes execution for
+Blood. Rust test compilation and test execution have separate rows.
+The graphs, checks, linking defaults and guarantees differ.
+
+Cold means an empty temporary project build/cache area per profile.
+Warm repeats use the same project and area. The toolchain, sysroot,
+package sources and OS page cache persist. Nothing drops system caches.
+For execution, tuple columns in suites.json mean label, order count,
+drone count and failure injection. Queue cases specialize Soft Serve
+with simultaneous unit-duration orders. Rust uses a heap, Blood performs
+linear scans. Algorithms matter independently of language choice.
+
+Measurements use Instant around process creation through observed exit,
+including launch, parsing, simulation, serialization and file output.
+Polling at 500 microseconds limits resolution. Replay happens outside
+that interval. The abstract Rust BFS uses an in-process timer. Execution
+order alternates each iteration starting with Rust for even seeds.
+A setup compilation is logged separately. Failed, unvalidated and warmup
+observations remain in JSONL and are excluded from timing summaries.
+Only compare validated samples solving equivalent tasks. Report missing
+languages and sample counts.
+
+Summaries give count, min, max, mean, median (average central pair),
+sample standard deviation (null for n=1), unscaled median absolute
+deviation and nearest-rank p95. No trimming or confidence interval.
+Independent runs and a sampling design are needed before inference.
+CPU frequency, thermals, competing work, filesystem, kernel cache state,
+virtualization and shared CI hosts can dominate differences. These tools
+do not change governor settings or establish experimental control.

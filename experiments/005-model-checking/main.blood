@@ -1,0 +1,45 @@
+namespace probe
+
+@derive(Copy)
+struct Jobs { broken: bool }
+
+// Each decimal digit is ready, active, retryable, active again, done or exhausted.
+fn active(d: u64) -> bool { d == 1 || d == 3 }
+impl verify.Model<u64,u64> for Jobs {
+    fn init(_m: Self, mut out: Vec<u64>) { out.push(0) }
+    fn actions(m: Self, s: u64, mut out: Vec<u64>) {
+        for k in [1u64,10u64] {
+            let d = (s / k) % 10
+            if active(d) {
+                out.push(k * (4 - d))
+                out.push(k * (if d == 1 { 1 } else { 2 }))
+            } else if d < 4 && (m.broken || (!active(s % 10) && !active(s / 10))) { out.push(k) }
+        }
+    }
+    fn step(_m: Self, s: u64, a: u64) -> Option<u64> { .Some(s + a) }
+    fn check(_m: Self, s: u64, mut broken: Vec<verify.FailureId>) {
+        if active(s % 10) && active(s / 10) {
+            broken.push(verify.FailureId.invariant("worker", verify.FailureKind.Custom("double")))
+        }
+    }
+}
+impl verify.Named<u64> for Jobs {
+    fn action_name(_m: Self, a: u64) -> str { "add $a" }
+}
+test "one worker" {
+    for broken in [false,true] {
+        let proof = verify.spec<Jobs,u64,u64>(Jobs { broken }).try_explore(.{ name: "jobs", deadlock: false }).verdict
+        if broken {
+            assert match proof {
+                verify.Proof.Violated { witness: verify.Witness.Trace { steps: path, .. }, .. } => {
+                    assert path.len() == 2
+                    let _ = dbg(path[0])
+                    let _ = dbg(path[1])
+                    path.len() == 2 && path[0] + path[1] == 11
+                },
+                _ => false,
+            }
+        }
+        else { assert proof is verify.Proof.Proved { .. } }
+    }
+}

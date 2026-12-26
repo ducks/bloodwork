@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,80}$"
+    },
+    "drones": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "until_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34000000000
+    },
+    "max_events": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "kind": {
+                "enum": [
+                  "submit"
+                ]
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "at_ms",
+              "kind",
+              "id",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "kind": {
+                "enum": [
+                  "complete"
+                ]
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16000
+              }
+            },
+            "required": [
+              "at_ms",
+              "kind",
+              "id",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "kind": {
+                "enum": [
+                  "fail",
+                  "recover",
+                  "cancel"
+                ]
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "value": {
+                "const": 0
+              }
+            },
+            "required": [
+              "at_ms",
+              "kind",
+              "id",
+              "value"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "drones",
+    "timeout_ms",
+    "max_attempts",
+    "until_ms",
+    "max_events",
+    "events"
+  ]
+}

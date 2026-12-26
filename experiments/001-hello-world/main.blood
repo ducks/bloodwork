@@ -1,0 +1,6 @@
+namespace probe
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("hello\n")?
+}
+test "basic" { assert 1u64 + 1 == 2 }

@@ -1,0 +1,22 @@
+name: Manual observations
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@19effe9fe722874e6d46dd7182e4b8b7a43c4a99
+      - run: nix develop -c make setup
+      - run: nix develop -c make compare FLAGS="--generate 100 --seed 42"
+      - run: nix develop -c make bench
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: ci-observations
+          path: results/
+          retention-days: 7

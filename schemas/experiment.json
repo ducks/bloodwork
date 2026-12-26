@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9]{3}$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "hypothesis": {
+      "type": "string"
+    },
+    "limits": {
+      "type": "string"
+    },
+    "timeout": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "procedure": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "question",
+    "hypothesis",
+    "limits",
+    "timeout",
+    "procedure",
+    "reference"
+  ]
+}

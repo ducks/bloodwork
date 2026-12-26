@@ -1,0 +1,9 @@
+.git
+.tools
+.scratch
+.cache
+target
+result
+results
+dist
+.setup.*

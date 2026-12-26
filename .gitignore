@@ -1,0 +1,9 @@
+/target/
+/.tools/
+/.scratch/
+/.cache/
+/results/*
+!/results/README.md
+/result
+/dist/
+/.setup.*/

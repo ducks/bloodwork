@@ -1,0 +1,10 @@
+{
+  "id": "002",
+  "name": "service-injection",
+  "question": "Can a reader work against disk and memory?",
+  "hypothesis": "Missing, empty and invalid values select 25.",
+  "limits": "Memory tests do not exercise OS errors.",
+  "timeout": 60,
+  "procedure": "make experiment ID=002",
+  "reference": "https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af/docs/guide"
+}

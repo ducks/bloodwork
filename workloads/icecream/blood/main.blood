@@ -1,0 +1,151 @@
+namespace soft
+
+@derive(std.Json)
+struct Event { at_ms: u64, kind: str, id: u64, value: u64 }
+@derive(std.Json)
+struct Scenario {
+    version: u64, name: str, drones: u64, max_attempts: u64,
+    timeout_ms: u64, until_ms: u64, max_events: u64, events: Vec<Event>
+}
+@derive(std.Json)
+struct Record { event: Event, outcome: str }
+@derive(std.Json)
+struct History { trace: Vec<Record>, termination: str, final_ms: u64, wait_ranks: Vec<u64>, latency_ranks: Vec<u64> }
+
+@derive(Copy)
+struct Order { accepted: u64, id: u64, duration: u64, waiting: bool, attempts: u64 }
+@derive(Copy)
+struct Pilot { offline: bool, slot: u64, generation: u64 }
+
+fn priority(kind: str) -> u64 {
+    if kind == "fail" { 0 } else if kind == "complete" { 1 }
+    else if kind == "timeout" { 2 } else if kind == "submit" { 3 }
+    else if kind == "cancel" { 4 } else { 5 }
+}
+
+// Linear scan retains insertion order for ties.
+fn earliest(calendar: Vec<Event>) -> u64 {
+    let best = calendar.len()
+    for i in 0..calendar.len() {
+        if best == calendar.len() || calendar[i].at_ms < calendar[best].at_ms ||
+            (calendar[i].at_ms == calendar[best].at_ms && priority(calendar[i].kind) < priority(calendar[best].kind)) {
+            best = i
+        }
+    }
+    best
+}
+
+fn apply(e: Event, mut orders: Vec<Order>, mut fleet: Vec<Pilot>, limit: u64) -> str {
+    if e.kind == "submit" || e.kind == "cancel" {
+        for i in 0..orders.len() {
+            if orders[i].id != e.id { continue }
+            if e.kind == "submit" {
+                return if orders[i].duration == e.value { "duplicate" } else { "conflict" }
+            }
+            if !orders[i].waiting { return "ignored" }
+            orders[i].waiting = false
+            return "cancelled"
+        }
+        if e.kind == "cancel" { return "ignored" }
+        orders.push(Order { accepted: e.at_ms, id: e.id, duration: e.value, waiting: true, attempts: 0 })
+        return "accepted"
+    }
+    let k = e.id - 1
+    let d = fleet[k]
+    if e.kind == "recover" {
+        fleet[k].offline = false
+        return if d.offline { "idle" } else { "ignored" }
+    }
+    if e.kind == "fail" {
+        if d.offline { return "ignored" }
+        fleet[k].offline = true
+        if d.slot == 0 { return "offline" }
+    } else if d.slot == 0 || e.value != d.generation { return "stale" }
+    fleet[k].slot = 0
+    if e.kind == "complete" { return "delivered" }
+    if orders[d.slot - 1].attempts >= limit { return "failed" }
+    orders[d.slot - 1].waiting = true
+    "retry"
+}
+
+fn ranks(mut samples: Vec<u64>) -> Vec<u64> {
+    if samples.len() == 0 { return [] }
+    samples.sort()
+    let result: Vec<u64> = []
+    for p in [50u64, 95u64, 99u64] {
+        let rank = (p * samples.len() + 99) / 100
+        result.push(samples[rank - 1])
+    }
+    move result
+}
+
+fn simulate(s: Scenario) -> History fails { std.NotFound } {
+    let calendar = s.events.clone()
+    let waits: Vec<u64> = []
+    let latency: Vec<u64> = []
+    let orders: Vec<Order> = []
+    let fleet: Vec<Pilot> = []
+    for _ in 0..s.drones { fleet.push(Pilot { offline: false, slot: 0, generation: 0 }) }
+    let trace: Vec<Record> = []
+    let now = 0u64
+    let termination = "exhausted"
+    let count = 0u64
+    loop {
+        if calendar.len() == 0 {
+            for job in orders { if job.waiting { termination = "stalled" } }
+            break
+        }
+        let index = earliest(calendar)
+        if calendar[index].at_ms > s.until_ms {
+            now = s.until_ms
+            termination = "until"
+            break
+        }
+        if count == s.max_events { termination = "event_limit"; break }
+        count += 1
+        let event = calendar.remove(index)?
+        now = event.at_ms
+        if event.kind == "complete" {
+            let d = fleet[event.id - 1]
+            if d.slot > 0 && d.generation == event.value {
+                latency.push(now - orders[d.slot - 1].accepted)
+            }
+        }
+        let outcome = apply(event, mut orders, mut fleet, s.max_attempts)
+        trace.push(Record { event: move event, outcome: move outcome })
+        if calendar.len() > 0 && calendar[earliest(calendar)].at_ms == now { continue }
+        for k in 0..fleet.len() {
+            if fleet[k].offline || fleet[k].slot != 0 { continue }
+            for j in 0..orders.len() {
+                if !orders[j].waiting { continue }
+                orders[j].waiting = false
+                if orders[j].attempts == 0 { waits.push(now - orders[j].accepted) }
+                orders[j].attempts += 1
+                fleet[k].slot = j + 1
+                fleet[k].generation += 1
+                let generation = fleet[k].generation
+                trace.push(Record { event: Event { at_ms: now, kind: "dispatch", id: orders[j].id, value: k + 1 }, outcome: "dispatched" })
+                calendar.push(Event { at_ms: now + orders[j].duration, kind: "complete", id: k + 1, value: generation })
+                calendar.push(Event { at_ms: now + s.timeout_ms, kind: "timeout", id: k + 1, value: generation })
+                break
+            }
+        }
+    }
+    History { trace: move trace, termination: move termination, final_ms: now, wait_ranks: ranks(mut waits), latency_ranks: ranks(mut latency) }
+}
+
+pub fn main() fails { std.sys.IoError, std.json.Bad, std.Malformed, std.NotFound } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let text = std.sys.Fs.read_text(args[0])?
+        let scenario = std.json.decode<Scenario>(text)?
+        std.sys.Stdio.write_out(std.json.encode(simulate(scenario)?))?
+    }
+}
+
+test "simultaneous deadline" {
+    let s = Scenario { version: 1, name: "tie", drones: 1, max_attempts: 1, timeout_ms: 3, until_ms: 5, max_events: 10, events: [Event { at_ms: 0, kind: "submit", id: 4, value: 3 }] }
+    let h = simulate(s)?
+    assert h.trace[2].outcome == "delivered"
+    assert h.trace[3].outcome == "stale"
+}

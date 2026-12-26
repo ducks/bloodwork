@@ -1,0 +1,4 @@
+namespace probe
+
+test "left" { assert probe.left.read() > 0 }
+test "right" { assert probe.right.read() > 0 }

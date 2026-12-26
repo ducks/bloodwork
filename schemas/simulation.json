@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "termination": {
+      "enum": [
+        "exhausted",
+        "stalled",
+        "event_limit",
+        "until"
+      ]
+    },
+    "final_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34000000000
+    },
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accepted_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "placed",
+              "dispatched",
+              "delivered",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assigned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "first_dispatch": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ended": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "accepted_at",
+          "sequence",
+          "duration_ms",
+          "status",
+          "attempts",
+          "assigned",
+          "first_dispatch",
+          "ended"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "drones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "idle",
+              "offline",
+              "delivering"
+            ]
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "active",
+          "generation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dispatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "drone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "at_ms",
+          "drone",
+          "order",
+          "generation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "completions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attempt"
+      }
+    },
+    "failed_attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attempt"
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dispatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delivered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_queue_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wait_ms": {
+          "$ref": "#/$defs/stats"
+        },
+        "latency_ms": {
+          "$ref": "#/$defs/stats"
+        },
+        "throughput_per_second": {
+          "$ref": "#/$defs/ratio"
+        },
+        "utilization": {
+          "$ref": "#/$defs/ratio"
+        }
+      },
+      "required": [
+        "accepted",
+        "dispatched",
+        "delivered",
+        "failed",
+        "cancelled",
+        "pending",
+        "active",
+        "attempts",
+        "retries",
+        "timeouts",
+        "queue_depth",
+        "max_queue_depth",
+        "wait_ms",
+        "latency_ms",
+        "throughput_per_second",
+        "utilization"
+      ],
+      "additionalProperties": false
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "stale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "trace": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "fail",
+                  "complete",
+                  "timeout",
+                  "submit",
+                  "cancel",
+                  "recover",
+                  "dispatch"
+                ]
+              },
+              "id": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "value",
+              "at_ms"
+            ],
+            "additionalProperties": false
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "duplicate",
+              "conflict",
+              "cancelled",
+              "ignored",
+              "idle",
+              "stale",
+              "delivered",
+              "failed",
+              "retry",
+              "offline",
+              "dispatched"
+            ]
+          }
+        },
+        "required": [
+          "event",
+          "outcome"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "termination",
+    "final_ms",
+    "orders",
+    "drones",
+    "dispatches",
+    "completions",
+    "failed_attempts",
+    "pending",
+    "metrics",
+    "event_count",
+    "stale",
+    "trace"
+  ],
+  "$defs": {
+    "ratio": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "mean": {
+          "$ref": "#/$defs/ratio"
+        },
+        "median": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "p95": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "p99": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "mean",
+        "median",
+        "p95",
+        "p99"
+      ],
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drone": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cause": {
+          "enum": [
+            "fail",
+            "timeout",
+            "complete"
+          ]
+        }
+      },
+      "required": [
+        "at_ms",
+        "drone",
+        "order",
+        "generation",
+        "cause"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
