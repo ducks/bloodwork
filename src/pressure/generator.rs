@@ -144,6 +144,11 @@ impl Model {
                 .render(lang, "E00", 0, 0);
         }
         let rust = lang == "rust";
+        let enum_docs = edit == "E26";
+        ensure!(
+            !enum_docs || (!rust && self.topology == "heart" && target == 0),
+            "E26 requires the Blood heart hub"
+        );
         let ext = if rust { "rs" } else { "blood" };
         let sep = if rust { "::" } else { "." };
         let root = if rust { "crate" } else { "probe" };
@@ -214,6 +219,11 @@ impl Model {
                 }
             }
             s += &format!("const BIAS: u64 = {bias}{semi}\n");
+            if e == "E26" {
+                s += &format!(
+                    "/// Adjustment revision {round:04}\npub enum Adjustment {{ Fixed, Double }}\n"
+                );
+            }
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
             s += &format!("pub struct Input {{ pub value: u64{extra} }}\n");
             if matches!(e, "generic-control" | "E18") {
@@ -235,6 +245,16 @@ impl Model {
                         0
                     };
                 score = (score * factor + bias) % 65521;
+                if enum_docs && j == 0 {
+                    // The hub's public enum is consumed in every arithmetic module.
+                    s += &format!(
+                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.Adjustment.Fixed }} else {{ probe.m0.Adjustment.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
+                    );
+                    if offset % 2 == 1 {
+                        score = (score + 1) % 65521;
+                    }
+                    continue;
+                }
                 s += &format!(
                     "fn step{j}(x: u64) -> u64 {{\n    (x * {factor} + BIAS) % 65521\n}}\n"
                 );
@@ -304,7 +324,7 @@ impl Model {
             .sum();
         Ok((
             files,
-            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules,"functions":self.modules*(self.functions+2)+1+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
+            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
         ))
     }
 }
@@ -360,6 +380,27 @@ mod tests {
         assert!(Model::new("heart", 1, 2, 42).is_err());
         assert!(Model::new("cycle", 5, 2, 42).is_err());
     }
+    #[test]
+    fn enum_revision_changes_only_the_hub_docs() {
+        let m = Model::new("heart", 4, 2, 42).unwrap();
+        let (base, metrics) = m.render("blood", "E26", 0, 0).unwrap();
+        assert_eq!(metrics["expected"], 41146);
+        assert_eq!(metrics["types"], 5);
+        for i in 0..4 {
+            assert!(base[&format!("m{i}.blood")].contains("probe.m0.Adjustment.Fixed"));
+        }
+        for step in 1..=6 {
+            let (next, info) = m.render("blood", "E26", 0, step).unwrap();
+            assert_eq!(info, metrics);
+            let mut restored = next;
+            let hub = restored.get_mut("m0.blood").unwrap();
+            assert!(hub.contains(&format!("/// Adjustment revision {step:04}")));
+            *hub = hub.replace(&format!("revision {step:04}"), "revision 0000");
+            assert_eq!(restored, base);
+        }
+        assert!(m.render("rust", "E26", 0, 1).is_err());
+    }
+
     #[test]
     fn existing_comment_changes_one_byte() {
         let m = Model::new("heart", 4, 2, 42).unwrap();

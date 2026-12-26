@@ -382,6 +382,8 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
                     f,
                     json!({"workload":"soft-serve","tests":1+index,"source_lines_including_manifest":lines}),
                 )
+            } else if j["edits"][0] == "E26" {
+                m.render(lang, "E26", target, index)?
             } else if index == 0
                 && let Some(id) = j["edits"][0].as_str().filter(|e| REVISIONS.contains(e))
             {

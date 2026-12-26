@@ -186,6 +186,14 @@ fn plan(a: &mut Args) -> Result<V> {
         exp == "all" || strings(&reg["experiments"]).contains(&exp),
         "unknown experiment"
     );
+    if exp == "enum-docs" || o.edit.as_deref() == Some("E26") {
+        ensure!(
+            langs == ["blood"]
+                && o.topology.as_deref().unwrap_or("heart") == "heart"
+                && o.target == "hub",
+            "enum-docs requires --language blood and the heart hub"
+        );
+    }
     let session = reg["sessions"].get(&o.session).context("unknown session")?;
     if let Some(period) = o.reset_every {
         ensure!(
@@ -265,6 +273,7 @@ fn plan(a: &mut Args) -> Result<V> {
                     | "E23"
                     | "E24"
                     | "E25"
+                    | "E26"
                     | "unknown"
                     | "arity"
                     | "mutant"
@@ -276,6 +285,10 @@ fn plan(a: &mut Args) -> Result<V> {
         add(key, n, "generate", vec![])?
     } else {
         let want = |s| exp == "all" || exp == s;
+        // Opt-in: this intervention is specific to the Blood driver.
+        if exp == "enum-docs" {
+            add(key, n, "enum-docs", vec!["E26"; length])?
+        }
         if want("baseline") {
             add(key, n, "baseline", vec![])?
         }
