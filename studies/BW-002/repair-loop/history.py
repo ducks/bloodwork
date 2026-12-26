@@ -43,7 +43,8 @@ def prefixes(rows):
     return totals
 
 
-def audit(rows, checked, retries=None):
+def audit(rows, checked, retries=None, modules=4):
+    tests = modules + 1
     count = 17 + 4 * checked if retries is None else retries + 2 + checked
     require(len(rows) == count, "incomplete session")
     for row in rows:
@@ -60,6 +61,8 @@ def audit(rows, checked, retries=None):
                 "invalid checked baseline")
     evidence, heads, snapshots, compilers = [], [], [], set()
     for index, row in enumerate(developer):
+        require(row["metrics"]["modules"] == modules and row["metrics"]["tests"] == tests,
+                "model dimensions disagree")
         require(row["step"] == index and row["operation"] == "test"
                 and row["edit"] == ("reverse" if index else "ordered")
                 and row["exit"] == int(index > 0), "unexpected sequence")
@@ -71,9 +74,9 @@ def audit(rows, checked, retries=None):
         heads.append(result["head"])
         snapshots.append(result["evaluated"])
         choices = {c["name"]: c for c in result["choices"]}
-        require(len(choices) == len(result["choices"]) == 5, "wrong suite")
+        require(len(choices) == len(result["choices"]) == tests, "wrong suite")
         require(result["cached"] == row["tests"]["cached"] == sum(c["cached"] for c in choices.values())
-                and result["executed"] == row["tests"]["executed"] == 5 - result["cached"]
+                and result["executed"] == row["tests"]["executed"] == tests - result["cached"]
                 and result["failed"] == row["tests"]["failed"] == int(index > 0)
                 and result["ok"] == (index == 0),
                 "bad counters")
@@ -116,11 +119,11 @@ def analyze(folder):
         config = json.loads((root / "metadata.json").read_text())["config"]
         pressure = config["pressure"]
         require(pressure.pop("prime_check", False) == checked and not pressure.get("query_profile")
-                and pressure["experiment"] == "repair-loop" and pressure["modules"] == 4
+                and pressure["experiment"] == "repair-loop" and pressure["modules"] in (4, 16, 48, 96)
                 and pressure["functions"] == 4 and config["seed"] == 42, "wrong configuration")
         rows = [json.loads(s) for s in (root / "measurements.jsonl").read_text().splitlines()]
         require(all(r["run"] == run for r in rows), "mixed bundles")
-        evidence, summary = audit(rows, checked, pressure.get("retries"))
+        evidence, summary = audit(rows, checked, pressure.get("retries"), pressure["modules"])
         if not sessions:
             reference, settings = evidence, config
         require(reference == evidence and config == settings, "unmatched source, cones, verdict or settings")

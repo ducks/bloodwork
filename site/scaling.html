@@ -1,0 +1,48 @@
+<div class="page-heading note">
+    <div class="mono label"><a class="text-link" href="blood-pressure.html">Blood Pressure</a> / BW-002.4 · <time datetime="2026-12-26">26 Dec 2026</time></div>
+    <h1>When Does Size Matter?</h1>
+</div>
+<section class="sheet">
+    <div>
+        <h2>How many retries erase a head start?</h2>
+        <p>In <a class="text-link" href="remembering.html">The Cost of Remembering</a>, our compiler patch caught the first failure sooner. Upstream Blood spent less CPU time on each subsequent retry on average. How would that tradeoff change if more modules depended on the edited enum?</p>
+        <p>At four modules, upstream pulled ahead on cumulative CPU at retries 14 and 19. At 96 modules, it took just <b>seven and six retries</b>. The relationship was uneven. Both 48-module runs crossed later than the 16-module runs.</p>
+    </div>
+    <div>
+        <table class="measurements">
+            <caption class="mono">Test first · Retry where upstream took the lead</caption>
+            <thead><tr><th scope="col">Modules</th><th scope="col">Tests</th><th scope="col">CPU</th><th scope="col">Elapsed</th></tr></thead>
+            <tbody>
+                <tr><th scope="row"><a class="text-link" href="assets/remembering.svg">4 ↗</a></th><td>5</td><td>14 / 19</td><td>22 / 45</td></tr>
+                <tr><th scope="row"><a class="text-link" href="assets/scale-16.svg">16 ↗</a></th><td>17</td><td>7 / 6</td><td>5 / 5</td></tr>
+                <tr><th scope="row"><a class="text-link" href="assets/scale-48.svg">48 ↗</a></th><td>49</td><td>9 / 9</td><td>11 / 10</td></tr>
+                <tr><th scope="row"><a class="text-link" href="assets/scale-96.svg">96 ↗</a></th><td>97</td><td>7 / 6</td><td>7 / 7</td></tr>
+            </tbody>
+        </table>
+        <p>Each cell shows two runs in opposite compiler order. Retry zero is the initial failure. Every lead above held through retry 50. Select a module count to inspect its curves.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>The price of each retry</h2>
+        <p>At 96 modules the patch saved 4.71 and 4.90 CPU seconds on the first failure. But each unchanged retry cost the patch an extra 715 and 815 CPU milliseconds on average. At four modules the extra cost was only 392 and 292 milliseconds.</p>
+        <p>The command that primed the cache still mattered. Starting with a successful <code>blood check</code> before the passing test kept the patch ahead on cumulative CPU throughout all eight comparisons. We excluded setup time in both conditions.</p>
+    </div>
+    <div>
+        <h2>One slow command changed the lead twice</h2>
+        <p>In a 48-module check-first session, the ninth patched retry took 16.14 seconds of elapsed time and 1.97 CPU seconds. Upstream briefly led on elapsed time. The patch regained the lead at retry 10.</p>
+        <p>We kept that observation. The counters show the same 48 cached passes and one fresh failure. They can’t tell us what caused the delay.</p>
+        <a class="text-link" href="assets/scale-48.svg">Inspect the 48-module trace ↗</a>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>What grew with the project?</h2>
+        <p>We added consumers of a shared enum while keeping the dependency graph one level deep. Every new module also added one arithmetic test. We can’t yet separate the cost of more dependents from the cost of more tests.</p>
+    </div>
+    <div>
+        <p>We verified 32 sessions and 1,680 commands, including the four-module baseline. Every unchanged retry reused all arithmetic passes and reran the failing assertion. We ran sizes in ascending order on one shared Linux i7-7700K using development builds. Load varied substantially.</p>
+        <p><a class="text-link" href="scaling.json">Cumulative observations for all four sizes (JSON)</a></p>
+        <a class="text-link" href="https://github.com/ducks/bloodwork/blob/6699046fc01048dc809c7ab82c9990f81a4ef252/studies/BW-002/repair-loop/SCALING.md">Protocol and reproduction commands ↗</a>
+    </div>
+</section>

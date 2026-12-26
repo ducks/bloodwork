@@ -5,9 +5,10 @@ pair=${1:?absolute compiler pair directory}
 [[ $pair = /* && -d $pair/tmp && -x $pair/control-bin/blood && -x $pair/candidate-bin/blood ]]
 export TMPDIR="$pair/tmp" BLOOD_THREADS=4 BLOOD_JOBS=4 BLOOD_OFFLINE=1 BLOOD_DAEMON=0
 unset BLOOD_DB BLOOD_QUERY_PROFILE BLOOD_TEST_PROFILE
+modules=${3:-4}
 cli=target/debug/bloodwork
 args=(BW-002 --experiment repair-loop --language blood --profile smoke --seed 42
-    --modules 4 --functions 4 --timeout 120 --warmup 0 --iterations 1)
+    --modules "$modules" --functions 4 --timeout 120 --warmup 0 --iterations 1)
 mkdir -p results
 name=history
 if [[ -n ${2:-} ]]; then
