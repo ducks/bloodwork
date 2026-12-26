@@ -1,0 +1,26 @@
+<div class="page-heading">
+    <div class="mono label">Research notes</div>
+    <h1>Methodology</h1>
+</div>
+<article class="sheet">
+    <div>
+        <h2>What would change our minds?</h2>
+        <p>We start with a question and a prediction we can test. Before running an experiment, we describe the inputs, the expected behavior and what evidence would contradict the prediction.</p>
+        <p>A negative result can answer the question. When the evidence is too limited to decide, we say so.</p>
+    </div>
+    <div>
+        <h2>What stays the same?</h2>
+        <p>We record the source revision, toolchain versions, environment and commands. When we generate inputs, we keep the seed so someone else can replay the cases.</p>
+        <p>For comparisons, we hold the workload steady and identify what changed. If the tools do different work, we explain how that affects the comparison.</p>
+    </div>
+    <div>
+        <h2>What counts as a pass?</h2>
+        <p>We check results against the stated rules before comparing performance. An expected failure counts only when we can confirm its cause. We record timeouts and unavailable tools separately.</p>
+        <p>When two implementations agree, they can still share a mistake. Where possible, we check their behavior independently against the specification.</p>
+    </div>
+    <div>
+        <h2>How far does the evidence go?</h2>
+        <p>We report sample counts, variation and failures. A pilot describes the conditions we tested. A bounded model covers only the states within its stated limits.</p>
+        <p>We distinguish measured observations from estimates and explanations. Our <a class="text-link" href="source.html">reproduction guide</a> shows how to run the tools and inspect the evidence.</p>
+    </div>
+</article>

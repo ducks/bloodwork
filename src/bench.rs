@@ -3,7 +3,10 @@ use ice::{History, Scenario};
 fn median(v: &[f64]) -> f64 {
     (v[(v.len() - 1) / 2] + v[v.len() / 2]) / 2.0
 }
-fn stats(mut v: Vec<f64>) -> V {
+pub fn stats(mut v: Vec<f64>) -> V {
+    if v.is_empty() {
+        return V::Null;
+    }
     v.sort_by(f64::total_cmp);
     let n = v.len();
     let mean = v.iter().sum::<f64>() / n as f64;
@@ -27,7 +30,18 @@ pub fn summary(rows: &[V]) -> V {
         {
             continue;
         }
-        for unit in ["elapsed_ns", "bytes", "peak_rss_bytes"] {
+        let units = if r["study"] == "BW-002" {
+            &[
+                "elapsed_ns",
+                "peak_rss_bytes",
+                "user_ns",
+                "system_ns",
+                "cache_growth_bytes",
+            ][..]
+        } else {
+            &["elapsed_ns", "bytes", "peak_rss_bytes"][..]
+        };
+        for &unit in units {
             if let Some(n) = r[unit].as_f64() {
                 groups
                     .entry(format!("{} {unit}", r["name"].as_str().unwrap()))
@@ -39,7 +53,19 @@ pub fn summary(rows: &[V]) -> V {
     json!(
         groups
             .into_iter()
-            .map(|(k, v)| (k, stats(v)))
+            .map(|(k, mut v)| {
+                let mut s = stats(v.clone());
+                if rows.first().is_some_and(|r| r["study"] == "BW-002") {
+                    v.sort_by(f64::total_cmp);
+                    s["p90"] = json!(v[(90 * v.len()).div_ceil(100) - 1]);
+                    s["p99"] = json!(if v.len() >= 100 {
+                        v.last().map(|_| v[(99 * v.len()).div_ceil(100) - 1])
+                    } else {
+                        None
+                    });
+                }
+                (k, s)
+            })
             .collect::<BTreeMap<_, _>>()
     )
 }
@@ -258,4 +284,10 @@ fn repeated_measurements_roundtrip() {
     assert_eq!(s["case elapsed_ns"]["n"], 3);
     assert_eq!(s["case elapsed_ns"]["median"], 2023262.0);
     assert_eq!(s, serde_json::from_str::<V>(&s.to_string()).unwrap());
+}
+#[test]
+fn pressure_stats() {
+    assert!(stats(vec![]).is_null());
+    assert_eq!(stats(vec![2.])["sample_sd"], V::Null);
+    assert_eq!(stats(vec![1., 1., 1., 1e12])["mad"], 0.);
 }

@@ -1,0 +1,19 @@
+<div class="page-heading">
+    <div class="mono label">BW-005 / Pilot</div>
+    <h1>Bad Blood</h1>
+</div>
+<div class="copy">
+    <p>Seven deliberately invalid programs triggered the expected semantic errors in Blood 0.0.23. One tried to read a moved value. Another returned 101 as a percentage. We checked the error codes. We did not measure how helpful the messages were to developers.</p>
+    <a class="text-link" href="observations.json">Inspect diagnostic codes (JSON)</a>
+</div>
+<section class="sheet">
+    <div>
+        <h2>What counts as a rejection?</h2>
+        <p>The compiler must reject each program for the intended reason. A syntax error would tell us nothing about whether Blood caught a use after move. We check the exit status, JSON verdict and diagnostic code.</p>
+    </div>
+    <div>
+        <h2>Repeat the pilot</h2>
+        <p>After <a class="text-link" href="source.html">setting up the checkout</a>, run the diagnostics probe. The study used revision <code>23ea8bc</code> and Blood 0.0.23 on x86_64 Linux.</p>
+        <pre><code>make experiment ID=010</code></pre>
+    </div>
+</section>

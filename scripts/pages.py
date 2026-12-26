@@ -1,0 +1,83 @@
+"""Check local URLs and stage only the reviewed GitHub Pages files."""
+import json
+from hashlib import sha256
+from html import escape
+from string import Template
+from html.parser import HTMLParser
+from pathlib import Path
+import shutil
+
+SOURCE = Path("site")
+BASE = "https://research.getmoist.dev/bloodwork"
+TARGET = Path("dist/pages/bloodwork")
+PAGES = {
+    "index.html": ("Bloodwork — Moist Research", "An investigation into the computational cost of correctness."),
+    "studies.html": ("Studies", "Browse Bloodwork experiments with recorded observations."),
+    "operation-soft-serve.html": ("Operation Soft Serve", "Compare FIFO dispatch and failure recovery in Blood and Rust."),
+    "blood-pressure.html": ("Blood Pressure", "Which tests did Blood reuse after a code change?"),
+    "bad-blood.html": ("Bad Blood", "Seven invalid programs and the diagnostics they triggered."),
+    "methodology.html": ("Methodology", "How Bloodwork designs experiments, checks results and reports uncertainty."),
+    "source.html": ("Source & reproduction", "Set up Bloodwork, run a study and verify the saved results."),
+}
+FILES = {
+    "style.css", "observations.json", "pressure.json",
+    "assets/inter.woff2", "assets/hero.webp", "assets/inter-OFL.txt",
+    "assets/drone.webp", "assets/drop.svg",
+}
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = set()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            if attrs["id"] in self.ids:
+                raise ValueError(f"Duplicate ID {attrs['id']}")
+            self.ids.add(attrs["id"])
+        for attribute in ("href", "src"):
+            if attribute in attrs:
+                self.links.add(attrs[attribute])
+
+
+def main():
+    layout = Template((SOURCE / "layout.html").read_text())
+    rendered = {}
+    for name, (title, description) in PAGES.items():
+        if name != "index.html":
+            title += " — Bloodwork"
+        html = layout.substitute(
+            base=BASE, canonical=BASE + "/" + ("" if name == "index.html" else name),
+            title=escape(title), description=escape(description),
+            body=(SOURCE / name).read_text().strip(),
+        )
+        page = Links()
+        page.feed(html)
+        page.close()
+        for link in page.links:
+            if "#" in link or not (link.startswith("https://") or link in FILES or link in PAGES):
+                raise ValueError(f"{name}: invalid page link {link}")
+        rendered[name] = html
+    for data in ["observations.json", "pressure.json"]:
+        json.loads((SOURCE / data).read_text())
+    if TARGET.exists():
+        shutil.rmtree(TARGET)
+    for name in sorted(FILES):
+        dest = TARGET / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(SOURCE / name, dest)
+    for name, html in rendered.items():
+        (TARGET / name).write_text(html, encoding="utf-8")
+    files = {name: sha256((TARGET / name).read_bytes()).hexdigest()
+             for name in sorted(FILES | rendered.keys())}
+    manifest = json.dumps({"version": 1, "files": files}, indent=2) + "\n"
+    (TARGET / "project.json").write_bytes(manifest.encode())
+    print("project.json SHA-256", sha256(manifest.encode()).hexdigest())
+    print(f"Staged {len(rendered)} pages and {len(FILES)} supporting files in {TARGET}")
+
+
+if __name__ == "__main__":
+    main()

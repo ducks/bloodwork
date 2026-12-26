@@ -1,3 +1,4 @@
+#![recursion_limit = "256"]
 use anyhow::{Context, Result, bail, ensure};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
@@ -13,15 +14,18 @@ mod eval;
 mod experiments;
 mod ice;
 mod lab;
+mod pressure;
 use lab::*;
 
-#[derive(Parser, Serialize)]
+#[derive(Parser, Serialize, Deserialize)]
 #[command(
     version,
     about = "Bloodwork • reproducible language experiments",
-    after_help = "doctor | version | experiments list/show ID/run ID/run --all\nworkloads list/run icecream/compare icecream | verify icecream\nbench list/run | results list/show/verify/compare | report ID\neval list/prepare TASK/dry-run TASK"
+    after_help = "study list | study show/plan/generate/run/report/compare/export/reproduce/clean BW-002\ndoctor | version | experiments list/show ID/run ID/run --all\nworkloads list/run icecream/compare icecream | verify icecream\nbench list/run | results list/show/verify/compare | report ID\neval list/prepare TASK/dry-run TASK"
 )]
 struct Args {
+    #[command(flatten)]
+    pressure: pressure::Options,
     #[arg(num_args=1..)]
     command: Vec<String>,
     #[arg(long)]
@@ -78,6 +82,9 @@ fn run() -> Result<bool> {
     if let Some(p) = &mut a.scenario {
         *p = here.join(&*p)
     }
+    if let Some(p) = &mut a.pressure.manifest {
+        *p = here.join(&*p)
+    }
     std::env::set_current_dir(root)?;
     ensure!(
         a.timeout > 0 && a.iterations > 0 && a.iterations.checked_add(a.warmup).is_some(),
@@ -86,6 +93,16 @@ fn run() -> Result<bool> {
     if a.smoke {
         a.iterations = 1;
         a.warmup = 0
+    }
+    if a.word(0) == "study" && a.word(1) == "list" {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&read("studies/registry.json")?)?
+        );
+        return Ok(true);
+    }
+    if a.word(0) == "study" {
+        return pressure::dispatch(a);
     }
     let v = match (a.word(0), a.word(1)) {
         ("doctor", _) => doctor(true),

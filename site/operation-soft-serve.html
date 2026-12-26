@@ -1,0 +1,56 @@
+<div class="page-heading delivery-heading">
+    <img width="322" height="175" src="assets/drone.webp" alt="Drone carrying a soft serve cone">
+    <div class="mono label">BW-001 / Tested</div>
+    <h1>Operation Soft Serve</h1>
+</div>
+<article class="sheet">
+    <div>
+        <h2>One order. Two attempts. One delivery.</h2>
+        <p>What happens if a drone fails just as it reports a delivery? Our simulator processes the failure first. Each dispatch gets a new assignment number, so a late message from the first attempt cannot finish the second.</p>
+        <p>Blood and Rust produced matching histories in <b>128 of 128 cases</b>. We ran 28 fixed scenarios and 100 generated cases with seed 42. Both schedulers repeated each case, and a separate observer checked the decisions and percentiles.</p>
+        <a class="text-link" href="observations.json">Inspect the data (JSON)</a>
+    </div>
+    <figure>
+        <figcaption class="mono">Scenario 017 / Simulated time</figcaption>
+        <ol class="trace">
+            <li><b>0 ms</b><span>Accept order 1 and dispatch drone 1.</span></li>
+            <li><b>3 ms</b><span>Drone 1 fails. Its first completion arrives too late.</span></li>
+            <li><b>3 ms</b><span>The drone recovers and takes the same order again.</span></li>
+            <li><b>5 ms</b><span>Ignore the first attempt’s timeout.</span></li>
+            <li><b>6 ms</b><span>Record one successful delivery.</span></li>
+            <li><b>8 ms</b><span>Ignore the second timeout. No events remain.</span></li>
+        </ol>
+    </figure>
+</article>
+<section class="sheet">
+    <div>
+        <h2>An empty queue can hide a busy fleet.</h2>
+        <p>In scenario 026, the waiting queue held zero orders after one simulated millisecond. Two were in flight. None had arrived.</p>
+        <p>We account for every accepted order. When orders arrive together, their acceptance sequence breaks the tie. The first accepted order gets the first available drone, even though another drone may finish first.</p>
+    </div>
+    <div>
+        <h2>What did we check?</h2>
+        <p>A Rust observer replayed both histories, checking ownership, retries and stale messages. A separate bounded model explored 23 states and 25 transitions without finding a counterexample. It covered three jobs, two drones and at most two failures.</p>
+        <p>Other schedules can still expose bugs. These results establish no speed ranking.</p>
+    </div>
+</section>
+<div class="sheet">
+    <div>
+        <h2>Source &amp; reproduction</h2>
+        <p>Both schedulers reject messages for an idle drone or an earlier assignment. Compare the guards from the tested revision below.</p>
+        <p>Revision <code>23ea8bc</code> · Linux x86_64<br>Blood 0.0.23 · Rust 1.100.1 · Nix</p>
+        <a class="text-link" href="observations.json">Run IDs, counters and trace (JSON)</a>
+    </div>
+    <div class="samples">
+        <h2 class="mono">Blood / main.blood</h2>
+        <pre><code>} else if d.slot == 0 || e.value != d.generation { return "stale" }</code></pre>
+        <h2 class="mono">Rust / ice.rs</h2>
+        <pre><code>if k != "fail" &amp;&amp; (d.generation != e.value || d.job.is_none()) {
+    "stale"</code></pre>
+        <h2 class="mono">From a Bloodwork checkout</h2>
+        <pre><code>nix develop
+make setup
+make verify
+make compare FLAGS="--generate 100 --seed 42"</code></pre>
+    </div>
+</div>

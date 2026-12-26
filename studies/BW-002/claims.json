@@ -1,0 +1,43 @@
+[
+  {
+    "source": "https://github.com/anomalyco/blood/blob/c4473be22efb01693214e179c9423f0e58a468b5/README.md",
+    "claim": "About 0.2 seconds checking a one-line compiler function edit in 3.6 million lines of Blood",
+    "cache": "incremental, exact priming unspecified in README",
+    "hardware": null,
+    "flags": null,
+    "missing": "edited symbol, corpus hash, repetitions and dispersion in README",
+    "direct": false,
+    "classification": "independent_comparison"
+  },
+  {
+    "source": "https://github.com/anomalyco/blood/blob/c4473be22efb01693214e179c9423f0e58a468b5/README.md",
+    "claim": "Reuse unaffected test outcomes",
+    "cache": "prior test verdicts",
+    "hardware": null,
+    "flags": "blood test",
+    "missing": "no numeric rate or fixed suite in this claim",
+    "direct": false,
+    "classification": "exploratory_measurement"
+  },
+  {
+    "source": "https://github.com/anomalyco/blood/blob/c4473be22efb01693214e179c9423f0e58a468b5/docs/compiler-workflow.md",
+    "claim": "Default 10 GiB cache pruning target with 85% low water mark",
+    "cache": "eligible objects subject to exclusions",
+    "hardware": null,
+    "flags": "BLOOD_CACHE_MAX_GB default",
+    "missing": "active store exemptions preclude a hard disk bound",
+    "direct": false,
+    "classification": "unsupported"
+  },
+  {
+    "source": "https://blood-lang.org/",
+    "inspected": "2026-12-25",
+    "claim": "Body-only changes allow reuse of caller type checks",
+    "hardware": null,
+    "cache": "incremental",
+    "flags": null,
+    "missing": "No promised hit rate or fixed example on landing page. Definition counts do not identify individual callers.",
+    "direct": false,
+    "classification": "exploratory_measurement"
+  }
+]

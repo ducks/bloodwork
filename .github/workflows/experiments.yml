@@ -14,6 +14,8 @@ jobs:
       - run: nix develop -c make setup
       - run: nix develop -c make compare FLAGS="--generate 100 --seed 42"
       - run: nix develop -c make bench
+      - run: nix develop -c make pressure-stress PROFILE=standard FLAGS="--hardware ci --max-runtime 2400"
+      - run: nix develop -c make pressure-export
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

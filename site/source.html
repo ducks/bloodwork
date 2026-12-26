@@ -1,0 +1,33 @@
+<div class="page-heading">
+    <div class="mono label">Research notes</div>
+    <h1>Source &amp; reproduction</h1>
+</div>
+<article class="sheet">
+    <div>
+        <h2>Get the source</h2>
+        <p>The <a class="text-link" href="https://github.com/ducks/bloodwork">Bloodwork repository</a> contains the research tools, study protocols and test inputs. Each study page lists its own commands and links to the observations behind its findings.</p>
+        <p>For a historical comparison, check the study’s source revision and toolchain versions before setting up. Record any local changes that could affect the result.</p>
+    </div>
+    <div>
+        <h2>Prepare the environment</h2>
+        <p>On x86_64 Linux with Nix flakes enabled, run these commands from a Bloodwork checkout. Initial setup needs network access to fetch dependencies.</p>
+        <pre><code>nix develop
+make setup
+make doctor
+make build
+target/debug/bloodwork study list</code></pre>
+    </div>
+    <div>
+        <h2>Run a study</h2>
+        <p>Choose a study from the <a class="text-link" href="studies.html">study register</a> and follow its reproduction instructions. Keep the inputs, seeds and cache conditions consistent when comparing runs.</p>
+        <p>The study numbers on this site identify research questions. A study can draw on several command-line experiments, each with its own number.</p>
+    </div>
+    <div>
+        <h2>Inspect the evidence</h2>
+        <p>Each research run saves a bundle under <code>results/</code>. Replace <code>RUN_ID</code> with the ID printed at the end of the run.</p>
+        <pre><code>target/debug/bloodwork results list
+target/debug/bloodwork results verify RUN_ID
+make report RUN=RUN_ID</code></pre>
+        <p>Verification checks the saved files and summary. To assess a conclusion, review the inputs, raw observations and failures using our <a class="text-link" href="methodology.html">methodology</a>.</p>
+    </div>
+</article>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <script>
+        // Apply the saved palette before the first paint.
+        try {
+            const saved = localStorage.getItem('bloodwork.theme');
+            if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        } catch { /* Storage is optional. */ }
+    </script>
+    <title>$title</title>
+    <meta name="description" content="$description">
+    <link rel="canonical" href="$canonical">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="$title">
+    <meta property="og:description" content="$description">
+    <meta property="og:url" content="$canonical">
+    <meta property="og:image" content="$base/assets/hero.webp">
+    <link rel="icon" href="assets/drop.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Map paper to black, black ink to ivory and red ink to coral for dark mode. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <filter id="night-ink" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="
+                 0    -1.08  0  0  1
+                -.66  -.39   0  0  .97
+                -.62  -.34   0  0  .90
+                 0     0     0  1  0"/>
+        </filter>
+    </defs>
+</svg>
+<header>
+    <a class="brand" href="index.html">Bloodwork</a>
+    <nav aria-label="Main">
+        <a href="studies.html">Studies</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="https://github.com/ducks/bloodwork">GitHub <span aria-hidden="true">↗</span></a>
+        <button id="theme" type="button" hidden aria-label="Dark mode" aria-pressed="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path class="moon" d="M20.7 14.3A9 9 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z"/>
+                <g class="sun">
+                    <circle cx="12" cy="12" r="4.5"/>
+                    <path d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.2 4.2 6 6M18 18l1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"/>
+                </g>
+            </svg>
+        </button>
+    </nav>
+    <a class="parent mono" href="https://research.getmoist.dev/">Moist Research</a>
+</header>
+<main>
+$body
+</main>
+<footer><a href="studies.html">Studies</a> · <a href="methodology.html">Methodology</a> · <a href="source.html">Source &amp; reproduction</a>
+    <p>Bloodwork is a division of Moist Research. Results may vary. Further testing is recommended.</p>
+</footer>
+<script>
+    const theme = document.getElementById('theme');
+    const root = document.documentElement;
+    function syncTheme() {
+        const dark = root.dataset.theme === 'dark';
+        theme.setAttribute('aria-pressed', String(dark));
+        theme.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+    theme.addEventListener('click', () => {
+        const next = theme.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        syncTheme();
+        try { localStorage.setItem('bloodwork.theme', next); } catch { /* Keep this tab usable. */ }
+    });
+    syncTheme();
+    theme.hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "type":"object","required":["edit","revision","changes","step","target"],
+ "properties":{
+  "edit":{"pattern":"^(E(0[0-9]|1[0-9]|20)|unknown|arity|mutant|regression)$","type":"string"},
+  "step":{"type":"integer","minimum":0},"revision":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+  "changes":{"type":"object","additionalProperties":{"type":"object","required":["before","after"]}}
+ }
+}
