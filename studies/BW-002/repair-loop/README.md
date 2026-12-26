@@ -129,3 +129,6 @@ local candidate that reuses checkout state for a narrow class of enum edits.
 
 See UPSTREAM.md for the standalone patch against upstream after #7034,
 the checked-baseline reproducer and the release campaign instructions.
+
+See HISTORY.md for the four-module follow-up comparing unchanged
+retries after test-first and check-first setup on the same upstream base.
