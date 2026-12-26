@@ -16,12 +16,15 @@ def session(run):
     assert len({r["revision"] for r in rows}) == 7
     observations = []
     checks = []
+    roots = []
     for r in rows:
         record = [r[k] for k in ("operation", "before", "revision", "metrics", "step")]
         if r["operation"] in ("check", "cold", "noop"):
             data = json.loads(r["stdout"])
             assert data["ok"] and not data["diagnostics"]
-            record.extend(data[k] for k in ("head", "bindings", "evaluated", "roots", "answers", "diagnostics"))
+            # Full standard stores bind coverage (hence roots) to the compiler image.
+            roots.append(data["roots"])
+            record.extend(data[k] for k in ("head", "bindings", "evaluated", "answers", "diagnostics", "causes", "defs", "rechecked"))
         if r["operation"] == "execute":
             assert int(r["stdout"]) == r["metrics"]["expected"]
             record.append(r["stdout"])
@@ -30,6 +33,7 @@ def session(run):
             checks.append(r)
         observations.append(record)
     return observations, {
+        "roots": roots,
         "id": run, "cold_ms": rows[2]["elapsed_ns"] / 1e6,
         "noop_ms": rows[3]["elapsed_ns"] / 1e6,
         "checks_ms": [r["elapsed_ns"] / 1e6 for r in checks],
@@ -40,6 +44,8 @@ def session(run):
 
 
 def main(order):
+    if not __debug__:
+        raise RuntimeError("Validation requires Python assertions")
     runs = [line.split() for line in order.read_text().splitlines()]
     assert [r[0] for r in runs] == ["control", "candidate", "candidate", "control"]
     assert len({r[2] for r in runs}) == 4
@@ -52,9 +58,12 @@ def main(order):
         else:
             reference = obs
         summaries.append(dict(summary, arm=arm, binary_sha256=digest))
+    for i, j in [(0, 3), (1, 2)]:
+        assert summaries[i]["roots"] == summaries[j]["roots"], "roots changed within one build"
     deltas = [a - b for i, j in [(0, 1), (3, 2)]
               for a, b in zip(summaries[i]["checks_ms"], summaries[j]["checks_ms"], strict=True)]
     print(json.dumps(dict(sessions=summaries, control_minus_candidate_ms=deltas,
+                          roots_equal_across_builds=summaries[0]["roots"] == summaries[1]["roots"],
                           median_delta_ms=median(deltas)), indent=2))
 
 

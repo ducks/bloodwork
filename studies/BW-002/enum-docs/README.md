@@ -1,5 +1,7 @@
 # Does changing enum documentation require a full import?
 
+See CAMPAIGN.md for the larger full-library experiment and overlap check.
+
 Prediction before the trial: a one-byte documentation change on an enum
 takes the full path on both release 0.0.23 and upstream 65572218. A guard
 that proves the edit changed only the top-level documentation could retain
