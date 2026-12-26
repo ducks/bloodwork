@@ -1,0 +1,45 @@
+<div class="page-heading note">
+    <div class="mono label"><a class="text-link" href="blood-pressure.html">Blood Pressure</a> / BW-002.3 · <time datetime="2026-12-26">26 Dec 2026</time></div>
+    <h1>The Cost of Remembering</h1>
+</div>
+<section class="sheet">
+    <div>
+        <h2>How long does a head start last?</h2>
+        <p>We broke one test, ran it and asked Blood the same question 50 more times. Our <a class="text-link" href="repair-loop.html">enum reorder patch</a> reached the first failure sooner in every comparison. Whether it kept that lead depended on a command we ran before we broke anything.</p>
+        <p>When we started with <code>blood test</code>, upstream overtook the patch on cumulative CPU time at retries <b>14 and 19</b>. The elapsed time a developer would wait crossed over later, at retries <b>22 and 45</b>.</p>
+        <p>When we ran <code>blood check</code> before that first passing test, the patch stayed ahead on both measures through retry 50.</p>
+    </div>
+    <div>
+        <table class="measurements">
+            <caption class="mono">First retry with upstream ahead</caption>
+            <thead><tr><th scope="col">Setup</th><th scope="col">Pair</th><th scope="col">CPU</th><th scope="col">Elapsed</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Test first</th><td>1</td><td>14</td><td>22</td></tr>
+                <tr><th scope="row">Test first</th><td>2</td><td>19</td><td>45</td></tr>
+                <tr><th scope="row">Check first</th><td>1</td><td colspan="2">None through 50</td></tr>
+                <tr><th scope="row">Check first</th><td>2</td><td colspan="2">None through 50</td></tr>
+            </tbody>
+        </table>
+        <p>Retry zero includes the first failure. Each lead change held through the end. We reversed the order of the builds for the second pair in each setup.</p>
+    </div>
+</section>
+<figure class="retry-figure">
+    <a href="assets/remembering.svg"><img src="assets/remembering.svg" width="980" height="700" alt="Cumulative differences in seconds. Both test-first lines cross zero. Check-first lines rise to a patch advantage of 174 to 179 CPU seconds and 136 to 140 elapsed seconds."></a>
+    <figcaption>Above zero, the patch has used fewer seconds so far. Each panel has its own scale. <a class="text-link" href="assets/remembering.svg">Open full-size figure ↗</a></figcaption>
+</figure>
+<section class="sheet">
+    <div>
+        <h2>What did Blood remember?</h2>
+        <p>Every unchanged retry reused four passes and reran the same failing assertion. Only the two upstream test-first sessions advanced the compiler’s saved project state after the first failure.</p>
+        <p>A separate trace helps explain why. After a full import, upstream could save the new state if the earlier one came from testing alone. That left zero edits to process on the next retry. The patch avoided that first full import but had to handle the pending edit again each time.</p>
+        <p>A successful check changed the starting state. Upstream then repeated the full import in our trace. The patch handled the edit incrementally. We collected traces separately from timings.</p>
+    </div>
+    <div>
+        <h2>What we measured</h2>
+        <p>Eight sessions, 420 commands, four modules and five tests. We summed user and system CPU time separately from elapsed time, excluding setup. This experiment can’t tell you whether adding a check to your workflow pays for itself.</p>
+        <p>We used development builds on one shared Linux i7-7700K with four workers. Host load varied and swap was nearly full. With two pairs per setup and a 23-retry spread in elapsed crossover, there’s no universal tipping point here.</p>
+        <p><a class="text-link" href="remembering.json">All cumulative measurements and crossings (JSON)</a></p>
+        <p><a class="text-link" href="https://github.com/ducks/bloodwork/blob/4b560a6924d7fb28e332d14f76db319521de3f96/studies/BW-002/repair-loop/REMEMBERING.md">Protocol, results and reproduction commands ↗</a></p>
+        <a class="text-link" href="https://github.com/anomalyco/blood/issues/7881">Blood issue #7881 ↗</a>
+    </div>
+</section>

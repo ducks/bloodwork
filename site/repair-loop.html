@@ -41,7 +41,7 @@
         <h2>Upstream changed during the study</h2>
         <p>After <a class="text-link" href="https://github.com/anomalyco/blood/pull/7034">Blood change #7034</a>, the command that populated the project cache mattered. At revision <code>1e9b6be</code>, starting with a passing test let the unchanged retry take the incremental path with zero edits.</p>
         <p>Starting with <code>blood check</code> before the passing test still produced two full imports. The <a class="text-link" href="https://github.com/ducks/blood/commit/3395c7012c1fbbc1437e21bdf4a36c5f37718b05">revised candidate</a> used the incremental path twice in both setups. It reapplied one edit on each retry, which could cost more than upstream’s zero-edit retry.</p>
-        <p>The table covers the earlier prototype. Measuring the revised patch on optimized builds is still open.</p>
+        <p>The table covers the earlier prototype. Measuring the revised patch on optimized builds is still open. We followed the revised development build through 50 retries in <a class="text-link" href="remembering.html">The Cost of Remembering</a>.</p>
     </div>
     <div>
         <h2>Repeat the experiment</h2>

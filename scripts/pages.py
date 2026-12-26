@@ -17,6 +17,7 @@ PAGES = {
     "blood-pressure.html": ("Blood Pressure", "Which tests did Blood reuse after a code change?"),
     "enum-docs.html": ("The Cost of Changing Nothing", "What a one-digit documentation edit cost Blood across 96 modules."),
     "repair-loop.html": ("The Cost of Being Wrong", "Why Blood could reuse 96 passing tests and still repeat a full import."),
+    "remembering.html": ("The Cost of Remembering", "After an enum reorder, the first command in a Blood session changed which compiler build came out ahead after 50 retries."),
     "bad-blood.html": ("Bad Blood", "Seven invalid programs and the diagnostics they triggered."),
     "methodology.html": ("Methodology", "How Bloodwork designs experiments, checks results and reports uncertainty."),
     "source.html": ("Source & reproduction", "Set up Bloodwork, run a study and verify the saved results."),
@@ -24,7 +25,7 @@ PAGES = {
 FILES = {
     "style.css", "observations.json", "pressure.json", "enum-docs.json", "repair-loop.json",
     "assets/inter.woff2", "assets/hero.webp", "assets/inter-OFL.txt",
-    "assets/drone.webp", "assets/drop.svg",
+    "remembering.json", "assets/remembering.svg", "assets/drone.webp", "assets/drop.svg",
 }
 
 
