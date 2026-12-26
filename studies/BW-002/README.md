@@ -34,3 +34,6 @@ bundles. No submission, publishing or model access is involved.
 
 The smoke profile intentionally has very few samples per cell. Public findings
 need an independent review of coverage, configuration and artifacts.
+
+For the isolated compiler intervention on 0.0.23, see backport/README.md.
+It is opt-in and does not change the default toolchain.

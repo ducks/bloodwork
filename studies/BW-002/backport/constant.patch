@@ -1,0 +1,15 @@
+--- a/compiler/drive/session/edit.blood
++++ b/compiler/drive/session/edit.blood
+@@ -782,9 +782,9 @@
+             fallback = blood.drive_core.QueryFallback.NonFnEdit
+             return .None
+         }
+-        // Functions (with unchanged `@export`/`@c_fn` name) and tests carry invariant
+-        // method buckets, so body edits can update the form in place without rebuilding the catalog.
+-        if !(tag is .Some(.Fn) || tag is .Some(.Test)) {
++        // Functions (with unchanged `@export`/`@c_fn` name), tests and same-tag constants carry invariant
++        // method buckets, so edits can update the form in place without rebuilding the catalog.
++        if !(tag is .Some(.Fn) || tag is .Some(.Test) || tag is .Some(.Const)) {
+             fallback = blood.drive_core.QueryFallback.NonFnEdit
+             return .None
+         }
