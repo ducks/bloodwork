@@ -510,7 +510,19 @@ pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
     let mut rng = a.seed;
     for iteration in 0..a.warmup + a.iterations {
         r.trial = Some(("BW-002".into(), iteration, iteration < a.warmup));
-        for (idx, j) in p["jobs"].as_array().unwrap().iter().enumerate() {
+        let mut jobs: Vec<_> = p["jobs"].as_array().unwrap().iter().enumerate().collect();
+        // Keep pair IDs stable while counterbalancing which comment goes first.
+        if (iteration + a.warmup) % 2 == 1 {
+            let positions: Vec<_> = jobs
+                .iter()
+                .filter(|(_, j)| j["kind"] == "comments")
+                .map(|(i, _)| *i)
+                .collect();
+            if let [i, j] = positions[..] {
+                jobs.swap(i, j);
+            }
+        }
+        for (idx, j) in jobs {
             let pair = format!("{iteration}-{idx}");
             rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1);
             if rng >> 63 != 0 {

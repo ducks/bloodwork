@@ -192,6 +192,7 @@ impl Model {
             s += match e {
                 "E02" => "   \n",
                 "E03" => "// normalize a record\n",
+                "E21" => "//  Input offset\n",
                 "E04" => "/// Input offset\n",
                 _ => "",
             };
@@ -352,6 +353,18 @@ mod tests {
         for lang in ["rust", "blood"] {
             let (base, info) = m.render(lang, "E00", 0, 0).unwrap();
             assert_eq!(info["expected"], 41120);
+            let (plain, a) = m.render(lang, "E21", 0, 1).unwrap();
+            let (doc, b) = m.render(lang, "E04", 0, 1).unwrap();
+            assert_eq!(a["expected"], info["expected"]);
+            assert_eq!(b["expected"], info["expected"]);
+            let mut diff = vec![];
+            assert!(plain.keys().eq(doc.keys()));
+            for (path, source) in &plain {
+                let other = &doc[path];
+                assert_eq!(source.len(), other.len());
+                diff.extend(source.bytes().zip(other.bytes()).filter(|(x, y)| x != y));
+            }
+            assert_eq!(diff, [(b' ', b'/')]);
             let tmp = tempfile::tempdir().unwrap();
             apply(tmp.path(), &Files::new(), &base).unwrap();
             for id in 0..=17 {
