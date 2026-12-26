@@ -65,6 +65,24 @@ pub fn markdown(d: &V) -> String {
             result["triple_slower"]
         );
     }
+    if let Some(groups) = analysis["revisions"].as_object() {
+        s += "## Revising existing comments\n\nOnly the final letter in Adjustment A changes. Marker differences subtract ordinary from triple-slash checks. Visibility differences subtract private from public. Interaction subtracts the private marker difference from the public one. Values are medians of complete within-block differences.\n\n";
+        if groups.is_empty() {
+            s += "No complete blocks.\n\n";
+        }
+        for (language, group) in groups {
+            s += &format!("### {language}\n\n| Contrast | Blocks | Median ms |\n|---|---:|---:|\n");
+            for (name, stats) in group["stats_ns"].as_object().unwrap() {
+                s += &format!(
+                    "| {} | {} | {:+.3} |\n",
+                    name.replace('_', " "),
+                    stats["n"],
+                    stats["median"].as_f64().unwrap() / 1e6
+                );
+            }
+            s += "\n";
+        }
+    }
     s += "## Observations\n\n";
     for r in rows
         .iter()
@@ -183,7 +201,11 @@ fn export(a: &Args, d: &V) -> Result<PathBuf> {
     write(out.join("summary.json"), &d["summary"])?;
     write(out.join("workloads.json"), &json!(models))?;
     fs::write(out.join("report.md"), markdown(d))?;
-    for name in ["claims.json", "METHODOLOGY.md", "HYPOTHESES.md"] {
+    let mut documents = vec!["claims.json", "METHODOLOGY.md", "HYPOTHESES.md"];
+    if rows.iter().any(|r| r["kind"] == "revisions") {
+        documents.push("REVISIONS.md");
+    }
+    for name in documents {
         let expected = &d["metadata"]["inputs"][format!("{ROOT}/{name}")];
         let candidates = [
             bundle.join(name),

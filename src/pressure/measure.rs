@@ -515,6 +515,27 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
     }
     Ok(())
 }
+fn revision_order(iteration: u32, warmup: u32) -> [usize; 4] {
+    let block = iteration.wrapping_sub(warmup) as usize % 4;
+    [0, 1, 3, 2].map(|offset| (offset + block) % 4)
+}
+
+#[test]
+fn revision_order_balances_position_and_predecessor() {
+    let mut positions = HashSet::new();
+    let mut predecessors = HashSet::new();
+    for iteration in 1..=4 {
+        let order = revision_order(iteration, 1);
+        positions.extend(order.into_iter().enumerate());
+        for adjacent in order.windows(2) {
+            assert_ne!(adjacent[0], adjacent[1]);
+            predecessors.insert((adjacent[0], adjacent[1]));
+        }
+    }
+    assert_eq!(positions.len(), 16);
+    assert_eq!(predecessors.len(), 12);
+}
+
 pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
     let start = Instant::now();
     let mut langs = strings(&p["languages"]);
@@ -537,8 +558,7 @@ pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
         // Balanced Latin square. Every condition occupies each position once
         // and follows every other condition once per four measured blocks.
         if let Some(first) = jobs.iter().position(|(_, j)| j["kind"] == "revisions") {
-            let block = iteration.wrapping_sub(a.warmup) as usize % 4;
-            let order = [0, 1, 3, 2].map(|offset| jobs[first + (offset + block) % 4]);
+            let order = revision_order(iteration, a.warmup).map(|offset| jobs[first + offset]);
             jobs[first..first + 4].copy_from_slice(&order);
         }
         for (idx, j) in jobs {

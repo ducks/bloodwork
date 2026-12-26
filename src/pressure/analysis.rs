@@ -104,8 +104,86 @@ pub fn findings(d: &V) -> V {
             )
         })
         .collect::<BTreeMap<_, _>>();
-    json!({"schema":1,"comments":comment_pairs(&rows),"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."})
+    let mut findings = json!({"schema":1,"comments":comment_pairs(&rows),"ratios":ratios,"bootstrap_seed":seed,"modeled":modeled,"verified_reuse":reuse,"id":d["metadata"]["id"],"profile":d["metadata"]["config"]["pressure"]["profile"],"languages":langs,"states":failures,"incremental":comparisons,"paired_observations":pairs,"session":waits.values().collect::<Vec<_>>(),"limitations":"Descriptive only. No inference or energy measurements. No ranking across unlike commands."});
+    if rows.iter().any(|r| r["kind"] == "revisions") {
+        findings["revisions"] = revision_contrasts(&rows);
+    }
+    findings
 }
+
+// The four starting revisions differ by design. Match the blocks by
+// workload, target and iteration, never by identical source digest.
+fn revision_contrasts(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["kind"] != "revisions" || r["operation"] != "check" {
+            continue;
+        }
+        let Some(i) = REVISIONS.iter().position(|&id| r["edit"] == id) else {
+            continue;
+        };
+        let key = (
+            text(&r["language"]),
+            r["iteration"].as_u64(),
+            text(&r["workload"]),
+            r["target"].as_u64(),
+        );
+        blocks.entry(key).or_insert([None; 4])[i] = r["elapsed_ns"].as_f64();
+    }
+    let mut groups: BTreeMap<_, Vec<V>> = BTreeMap::new();
+    for ((lang, iter, _, target), arms) in blocks {
+        let (Some(iter), Some(_), [Some(a), Some(b), Some(c), Some(d)]) = (iter, target, arms)
+        else {
+            continue;
+        };
+        groups.entry(lang).or_default().push(json!({
+            "iteration":iter,
+            "private_marker": b-a,
+            "public_marker": d-c,
+            "ordinary_visibility": c-a,
+            "triple_visibility": d-b,
+            "interaction": (d-c)-(b-a)
+        }));
+    }
+    let mut result = json!({});
+    for (lang, pairs) in groups {
+        let mut stats = json!({});
+        for name in [
+            "private_marker",
+            "public_marker",
+            "ordinary_visibility",
+            "triple_visibility",
+            "interaction",
+        ] {
+            stats[name] = bench::stats(pairs.iter().map(|v| v[name].as_f64().unwrap()).collect());
+        }
+        result[lang] = json!({"blocks_ns":pairs,"stats_ns":stats});
+    }
+    result
+}
+
+#[test]
+fn revision_contrasts_require_complete_blocks() {
+    let mut rows = vec![];
+    for iteration in 0..3 {
+        for (edit, ns) in REVISIONS.into_iter().zip([10, 23, 8, 30]) {
+            rows.push(
+                json!({"iteration":iteration,"pair":format!("{iteration}-{edit}"),
+                "operation":"check","kind":"revisions","language":"blood","edit":edit,
+                "validated":true,"status":"passed","target":0,"workload":"model",
+                "warmup":iteration==0,"elapsed_ns":ns}),
+            );
+        }
+    }
+    rows.pop();
+    let d = json!({"observations":rows});
+    let summary = revision_contrasts(&usable(&d));
+    let stats = &summary["blood"]["stats_ns"];
+    assert_eq!(stats["private_marker"]["n"], 1);
+    assert_eq!(stats["ordinary_visibility"]["median"], -2.0);
+    assert_eq!(stats["interaction"]["median"], 9.0);
+}
+
 // Pair only within an iteration and an identical pre-edit revision.
 // usable() already excludes warmups and failed validation groups.
 fn comment_pairs(rows: &[&V]) -> V {

@@ -465,6 +465,14 @@ pub fn dispatch(mut a: Args) -> Result<bool> {
     for file in ["claims.json", "HYPOTHESES.md", "METHODOLOGY.md"] {
         fs::copy(format!("{ROOT}/{file}"), r.dir.join(file))?;
     }
+    if p["jobs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|j| j["kind"] == "revisions")
+    {
+        fs::copy(format!("{ROOT}/REVISIONS.md"), r.dir.join("REVISIONS.md"))?;
+    }
     if let Err(e) = measure::run(&a, &p, &mut r) {
         r.note(
             "pressure",

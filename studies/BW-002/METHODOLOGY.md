@@ -136,3 +136,12 @@ Optional --inference-ms N models N milliseconds of sequential inference per
 edit in stress sessions. The modeled feedback fraction divides measured wait
 by wait plus that assumption. It excludes other tool and orchestration costs
 and assumes no overlap. The measured session series retains null inference.
+
+## Existing comment controls
+
+E22 through E25 change one byte of a pre-existing comment over BIAS.
+See REVISIONS.md for the four starting states and contrasts. E00 in these
+arms means the corresponding unedited state. Baseline measurement names
+include the arm ID. The earlier insertion experiment and the new text
+revisions differ in target, starting code and edit, so compare them
+qualitatively. The full matrix now includes four additional jobs.
