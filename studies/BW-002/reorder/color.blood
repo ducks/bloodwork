@@ -1,0 +1,5 @@
+namespace probe
+
+/// Palette A
+@derive(std.Eq, std.Ord, Copy)
+pub enum Color { Red(u64), Blue(u64) }

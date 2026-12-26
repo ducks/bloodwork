@@ -144,7 +144,8 @@ impl Model {
                 .render(lang, "E00", 0, 0);
         }
         let rust = lang == "rust";
-        let enum_docs = edit == "E26";
+        let repair = matches!(edit, "ordered" | "reverse" | "wrong-fix" | "fixed");
+        let enum_docs = edit == "E26" || repair;
         ensure!(
             !enum_docs || (!rust && self.topology == "heart" && target == 0),
             "E26 requires the Blood heart hub"
@@ -223,6 +224,22 @@ impl Model {
                 s += &format!(
                     "/// Adjustment revision {round:04}\npub enum Adjustment {{ Fixed, Double }}\n"
                 );
+            }
+            if repair && i == target {
+                let variants = if edit == "ordered" {
+                    "Fixed, Double"
+                } else {
+                    "Double, Fixed"
+                };
+                let cmp = match edit {
+                    "wrong-fix" => "Equal",
+                    "fixed" => "Greater",
+                    _ => "Less",
+                };
+                s += &format!(
+                    "@derive(std.Eq, std.Ord, Copy)\npub enum Adjustment {{ {variants} }}\npriv fn fixed_first() -> bool {{\n    std.Ord.cmp(Adjustment.Fixed, Adjustment.Double) is .{cmp}\n}}\ntest \"fixed priority\" {{ assert fixed_first() }}\n"
+                );
+                tests += 1;
             }
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
             s += &format!("pub struct Input {{ pub value: u64{extra} }}\n");
@@ -324,7 +341,7 @@ impl Model {
             .sum();
         Ok((
             files,
-            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
+            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(repair)+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
         ))
     }
 }
@@ -380,6 +397,29 @@ mod tests {
         assert!(Model::new("heart", 1, 2, 42).is_err());
         assert!(Model::new("cycle", 5, 2, 42).is_err());
     }
+    #[test]
+    fn repair_revisions_keep_the_arithmetic_and_test_constant() {
+        let model = Model::new("heart", 4, 2, 42).unwrap();
+        let render = |edit| model.render("blood", edit, 0, 0).unwrap();
+        let (base, initial) = render("ordered");
+        assert_eq!(initial["tests"], 5);
+        for (edit, cmp) in [
+            ("reverse", "Less"),
+            ("wrong-fix", "Equal"),
+            ("fixed", "Greater"),
+        ] {
+            let (files, info) = render(edit);
+            assert_eq!(info, initial);
+            let mut expected = base.clone();
+            let hub = expected.get_mut("m0.blood").unwrap();
+            *hub = hub
+                .replace("Fixed, Double", "Double, Fixed")
+                .replace("is .Less", &format!("is .{cmp}"));
+            assert_eq!(files, expected);
+        }
+        assert!(model.render("rust", "ordered", 0, 0).is_err());
+    }
+
     #[test]
     fn enum_revision_changes_only_the_hub_docs() {
         let m = Model::new("heart", 4, 2, 42).unwrap();

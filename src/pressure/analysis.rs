@@ -108,6 +108,9 @@ pub fn findings(d: &V) -> V {
     if rows.iter().any(|r| r["kind"] == "revisions") {
         findings["revisions"] = revision_contrasts(&rows);
     }
+    if settings["pressure"]["experiment"] == "repair-loop" {
+        findings["repair_loop"] = repair_pairs(&rows);
+    }
     findings
 }
 
@@ -444,4 +447,89 @@ fn stable_interval() {
     let data = (0..30).map(f64::from).collect::<Vec<_>>();
     assert_eq!(bootstrap(&data, 42), bootstrap(&data, 42));
     assert_eq!(bootstrap(&[5.; 20], 42), Some([5., 5.]));
+}
+
+// Compare the cost of reaching the same numbered test verdict. The extra
+// check is part of the defensive prefix, including the very first verdict.
+fn repair_pairs(rows: &[&V]) -> V {
+    let mut blocks = BTreeMap::new();
+    for &r in rows {
+        if r["step"] == 0 && r["operation"] == "check" {
+            continue;
+        }
+        let arm = match text(&r["kind"]) {
+            "repair-developer" => 0,
+            "repair-defensive" => 1,
+            _ => continue,
+        };
+        let key = (r["iteration"].as_u64(), text(&r["workload"]));
+        blocks
+            .entry(key)
+            .or_insert_with(|| [Vec::new(), Vec::new()])[arm]
+            .push(r);
+    }
+    let mut pairs = vec![];
+    for ((iteration, workload), [direct, checked]) in blocks {
+        if direct.len() != 4
+            || checked.len() != 5
+            || direct[0]["revision"] != checked[0]["revision"]
+            || !direct[1]["revision"].is_string()
+            || checked[1]["operation"] != "check"
+            || direct[1..]
+                .iter()
+                .chain(&checked[1..])
+                .any(|r| r["revision"] != direct[1]["revision"])
+            || direct[1..].iter().zip(&checked[2..]).any(|(a, b)| {
+                a["operation"] != "test"
+                    || b["operation"] != "test"
+                    || a["tests"]["outcomes"] != b["tests"]["outcomes"]
+            })
+        {
+            continue;
+        }
+        let mut direct_ns = 0;
+        let mut checked_ns = checked[1]["elapsed_ns"].as_i64().unwrap();
+        let mut prefixes = vec![];
+        for (a, b) in direct[1..].iter().zip(&checked[2..]) {
+            direct_ns += a["elapsed_ns"].as_i64().unwrap();
+            checked_ns += b["elapsed_ns"].as_i64().unwrap();
+            prefixes.push(json!({"direct_ns":direct_ns,"checked_ns":checked_ns,"saving_ns":direct_ns-checked_ns}));
+        }
+        pairs.push(json!({"iteration":iteration,"workload":workload,"prefixes":prefixes}));
+    }
+    let mut stats = vec![];
+    if !pairs.is_empty() {
+        for index in 0..3usize {
+            let mut measures = json!({"attempts":index+1});
+            for metric in ["direct_ns", "checked_ns", "saving_ns"] {
+                measures[metric] = bench::stats(
+                    pairs
+                        .iter()
+                        .map(|p| p["prefixes"][index][metric].as_f64().unwrap())
+                        .collect(),
+                );
+            }
+            stats.push(measures);
+        }
+    }
+    json!({"blocks":pairs,"statistics":stats})
+}
+
+#[test]
+fn repair_pair_requires_matching_sources_and_includes_check() {
+    let mut rows = vec![];
+    for (kind, n) in [("repair-developer", 4), ("repair-defensive", 5)] {
+        for i in 0..n {
+            let check = n == 5 && i == 1;
+            rows.push(json!({"kind":kind,"iteration":0,"workload":"m","revision":if i==0{"base"}else{"broken"},
+                "operation":if check{"check"}else{"test"},"elapsed_ns":if i==0{1000}else if check{15}else if n==4{10}else{2}}));
+        }
+    }
+    let analyze = |v: &[V]| repair_pairs(&v.iter().collect::<Vec<_>>());
+    let result = analyze(&rows);
+    assert_eq!(result["blocks"][0]["prefixes"][0]["saving_ns"], -7);
+    assert_eq!(result["blocks"][0]["prefixes"][2]["saving_ns"], 9);
+    assert_eq!(analyze(&rows[..8])["blocks"], json!([]));
+    rows[8]["revision"] = json!("other");
+    assert_eq!(analyze(&rows)["blocks"], json!([]));
 }

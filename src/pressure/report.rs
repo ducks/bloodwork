@@ -106,6 +106,32 @@ pub fn markdown(d: &V) -> String {
     for kind in kinds {
         let mut seen = std::collections::BTreeSet::new();
         s += &format!("## {kind}\n\n");
+        if kind == "repair-loop" {
+            if o["prime_check"] == true && o["experiment"] == "repair-loop" {
+                s += "A successful check seals the initial revision before the priming test. Both setup commands are excluded from the prefixes.\n\n";
+            }
+            s += "The developer retries the same failing revision. Defensive runs check once before the same tests. The scripted agent tries an incorrect then a correct repair. Control applies the correct edit immediately. The initial successful test primes each cache. Prefixes exclude priming and include the extra check. Positive paired savings favor checking first.\n\n";
+            if let Some(stats) = analysis["repair_loop"]["statistics"]
+                .as_array()
+                .filter(|a| !a.is_empty())
+            {
+                s += "| Tests | Blocks | Direct median ms | Check first median ms | Median paired saving ms |\n|---:|---:|---:|---:|---:|\n";
+                for row in stats {
+                    let ms = |key: &str| row[key]["median"].as_f64().unwrap() / 1e6;
+                    s += &format!(
+                        "| {} | {} | {:.2} | {:.2} | {:+.2} |\n",
+                        row["attempts"],
+                        row["saving_ns"]["n"],
+                        ms("direct_ns"),
+                        ms("checked_ns"),
+                        ms("saving_ns")
+                    );
+                }
+                s += "\n";
+            } else {
+                s += "No complete matched blocks.\n\n";
+            }
+        }
         if kind == "cost" {
             for ((pair, l), w) in &latest {
                 s += &format!(
@@ -121,10 +147,12 @@ pub fn markdown(d: &V) -> String {
             continue;
         }
         let mut table = String::new();
-        for r in rows
-            .iter()
-            .filter(|r| eligible(r) && r["kind"] == kind && r["cache"] != "validation")
-        {
+        for r in rows.iter().filter(|r| {
+            eligible(r)
+                && (r["kind"] == kind
+                    || (kind == "repair-loop" && text(&r["kind"]).starts_with("repair-")))
+                && r["cache"] != "validation"
+        }) {
             let name = text(&r["name"]);
             if !seen.insert(name) {
                 continue;
@@ -244,7 +272,10 @@ pub fn display_study(a: &Args, d: &V) -> Result<bool> {
             ensure!(
                 f["paired_observations"]
                     .as_array()
-                    .is_some_and(|v| !v.is_empty()),
+                    .is_some_and(|v| !v.is_empty())
+                    || f["repair_loop"]["blocks"]
+                        .as_array()
+                        .is_some_and(|v| !v.is_empty()),
                 "no valid pairs"
             );
             println!("{f}")

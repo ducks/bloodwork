@@ -52,6 +52,10 @@ pub struct Options {
     pub(crate) hardware: String,
     #[arg(long)]
     parallelism: Option<usize>,
+    /// Seal the initial repair-loop revision with a successful check before testing.
+    #[arg(long)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    prime_check: bool,
     /// Capture Blood query profiling on stderr in a separate instrumented run.
     #[arg(long)]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -186,12 +190,22 @@ fn plan(a: &mut Args) -> Result<V> {
         exp == "all" || strings(&reg["experiments"]).contains(&exp),
         "unknown experiment"
     );
-    if exp == "enum-docs" || o.edit.as_deref() == Some("E26") {
+    if matches!(exp, "enum-docs" | "repair-loop") || o.edit.as_deref() == Some("E26") {
         ensure!(
             langs == ["blood"]
                 && o.topology.as_deref().unwrap_or("heart") == "heart"
                 && o.target == "hub",
-            "enum-docs requires --language blood and the heart hub"
+            "enum workload requires --language blood and the heart hub"
+        );
+    }
+    ensure!(
+        !o.prime_check || exp == "repair-loop",
+        "--prime-check requires --experiment repair-loop"
+    );
+    if exp == "repair-loop" {
+        ensure!(
+            o.edit.is_none() && o.edits.is_none(),
+            "repair-loop has fixed edit sequences"
         );
     }
     let session = reg["sessions"].get(&o.session).context("unknown session")?;
@@ -239,7 +253,10 @@ fn plan(a: &mut Args) -> Result<V> {
         let invocations: usize = if kind == "generate" {
             0
         } else {
-            langs.iter().map(|l| measure::count(kind, &edits, l)).sum()
+            langs
+                .iter()
+                .map(|l| measure::count(kind, &edits, l, o.prime_check))
+                .sum()
         };
         jobs.push(json!({"kind":kind,"modules":size,"functions":f,"topology":t,"edges":count,"estimated_source_bytes":bytes,"source_files":size+2,"edits":edits,"commands_per_pair":invocations}));
         Ok(())
@@ -288,6 +305,17 @@ fn plan(a: &mut Args) -> Result<V> {
         // Opt-in: this intervention is specific to the Blood driver.
         if exp == "enum-docs" {
             add(key, n, "enum-docs", vec!["E26"; length])?
+        }
+        if exp == "repair-loop" {
+            add(key, n, "repair-developer", vec!["reverse"; 3])?;
+            add(key, n, "repair-defensive", vec!["reverse"; 4])?;
+            add(
+                key,
+                n,
+                "repair-agent",
+                vec!["reverse", "wrong-fix", "fixed"],
+            )?;
+            add(key, n, "repair-control", vec!["fixed"; 3])?;
         }
         if want("baseline") {
             add(key, n, "baseline", vec![])?
@@ -390,8 +418,16 @@ fn generate(a: &Args, p: &V) -> Result<()> {
     write(base.join("model.json"), &json!(m))?;
     fs::write(base.join("graph.dot"), m.dot())?;
     for l in strings(&p["languages"]) {
-        let (files, mut info) =
-            m.render(l, a.pressure.edit.as_deref().unwrap_or("E00"), target, 1)?;
+        let (files, mut info) = m.render(
+            l,
+            if a.pressure.experiment.as_deref() == Some("repair-loop") {
+                "ordered"
+            } else {
+                a.pressure.edit.as_deref().unwrap_or("E00")
+            },
+            target,
+            1,
+        )?;
         apply(&base.join(l), &Files::new(), &files)?;
         info["hashes"] = json!(hashes(&files));
         info["manifest_hash"] = json!(hash(serde_json::to_vec(&m)?));

@@ -35,7 +35,7 @@ struct Step<'a> {
     op: &'static str,
     cache: &'static str,
 }
-fn steps<'a>(kind: &str, edits: &[&'a str], lang: &str) -> Vec<Step<'a>> {
+fn steps<'a>(kind: &str, edits: &[&'a str], lang: &str, prime_check: bool) -> Vec<Step<'a>> {
     let mut seq = vec![];
     let mut add = |index, edit, op, cache| {
         seq.push(Step {
@@ -45,6 +45,21 @@ fn steps<'a>(kind: &str, edits: &[&'a str], lang: &str) -> Vec<Step<'a>> {
             cache,
         })
     };
+    if kind.starts_with("repair-") {
+        if prime_check {
+            add(0, "ordered", "check", "session");
+        }
+        add(0, "ordered", "test", "session");
+        for (i, &edit) in edits.iter().enumerate() {
+            let op = if i == 0 && kind == "repair-defensive" {
+                "check"
+            } else {
+                "test"
+            };
+            add(i + 1, edit, op, "session");
+        }
+        return seq;
+    }
     if kind == "soft-serve" {
         for (i, e) in ["E00", "regression"].into_iter().enumerate() {
             add(i, e, "check", "session");
@@ -122,8 +137,8 @@ fn steps<'a>(kind: &str, edits: &[&'a str], lang: &str) -> Vec<Step<'a>> {
     }
     seq
 }
-pub fn count(kind: &str, edits: &[&str], lang: &str) -> usize {
-    steps(kind, edits, lang).len()
+pub fn count(kind: &str, edits: &[&str], lang: &str, prime_check: bool) -> usize {
+    steps(kind, edits, lang, prime_check).len()
 }
 
 fn soft(lang: &str, regression: bool) -> Result<Files> {
@@ -299,6 +314,39 @@ fn verdict(row: &mut V, lang: &str, s: Step, info: &V, soft: bool) -> Result<boo
                 }
             }
             row["tests"]["outcomes"] = json!(outcomes);
+            if matches!(s.edit, "ordered" | "reverse" | "wrong-fix" | "fixed") {
+                let broken = matches!(s.edit, "reverse" | "wrong-fix");
+                let Some(cases) = v["choices"].as_array() else {
+                    return Ok(false);
+                };
+                let named = "probe.m0.fixed priority";
+                let mut good = cases.len() as u64 == expected
+                    && outcomes.len() as u64 == expected
+                    && outcomes.get(named) == Some(&!broken)
+                    && (0..expected - 1).all(|i| {
+                        outcomes.get(format!("probe.m{i}.case{i}_0").as_str()) == Some(&true)
+                    })
+                    && executed + cached == expected
+                    && passed + failed == expected
+                    && failed == u64::from(broken)
+                    && row["exit"] == u64::from(broken)
+                    && v["ok"] == !broken
+                    && cases.iter().filter(|x| x["cached"] == true).count() as u64 == cached;
+                if broken {
+                    good &= cases.iter().any(|x| {
+                        x["name"] == named
+                            && x["observation"]["stop"] == "Failed"
+                            && x["observation"]["detail"]
+                                .as_str()
+                                .is_some_and(|d| d.contains("assert failed") && d.contains(named))
+                    });
+                }
+                row["tests"]["priority_cached"] = cases
+                    .iter()
+                    .find(|x| x["name"] == named)
+                    .map_or(V::Null, |x| x["cached"].clone());
+                return Ok(good);
+            }
             let mutant = s.edit == "mutant";
             let fails = if rust {
                 text.contains("assertion") && row["exit"] == 101
@@ -360,7 +408,7 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
     let mut current = Files::new();
     let mut caches = BTreeMap::new();
     let mut cumulative = 0u64;
-    for step in steps(kind, &strings(&j["edits"]), lang) {
+    for step in steps(kind, &strings(&j["edits"]), lang, a.pressure.prime_check) {
         let Step {
             index,
             edit,
@@ -486,6 +534,8 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
             cache
         } else if index == 0 && op != "noop" && op != "warm" && prior == 0 {
             "cold"
+        } else if kind.starts_with("repair-") && revision == last_revision {
+            "unchanged"
         } else if edit == "E00" && index > 0 && kind == "cache" {
             "return"
         } else if edit == "E00" {
@@ -504,7 +554,7 @@ fn trial(a: &Args, r: &mut Run, j: &V, lang: &str, pair: &str, start: Instant) -
             };
             row["potentially_affected_tests"] = json!(affected);
         }
-        let details = json!({"schema":1,"cache_reset":reset,"cumulative_feedback_ns":cumulative,"run":r.answer["id"],"study":"BW-002","pair":pair,"kind":kind,"language":lang,"operation":op,"cache":cache,"cache_mode":mode,"step":index,"edit":edit,"target":if real{None}else{Some(target)},"potentially_affected_modules":if !real&&index>0&&!matches!(edit,"E00"|"E11"|"E12"){Some(1+m.dependents[target])}else{None},"workload":key,"topology":model["topology"],"metrics":info,"changes":changes,"revision":revision,"before":last_revision,"storage":disk,"cache_growth_bytes":disk.allocated_bytes as i64-prior as i64,"workspace":metrics,"limit_exceeded":exceeded});
+        let details = json!({"schema":1,"cache_reset":reset,"cumulative_feedback_ns":cumulative,"run":r.answer["id"],"study":"BW-002","pair":pair,"kind":kind,"language":lang,"operation":op,"cache":cache,"cache_mode":mode,"step":index,"edit":edit,"target":if real{None}else{Some(target)},"potentially_affected_modules":if !real&&index>0&&(!kind.starts_with("repair-")||revision!=last_revision)&&!matches!(edit,"E00"|"E11"|"E12"){Some(1+m.dependents[target])}else{None},"workload":key,"topology":model["topology"],"metrics":info,"changes":changes,"revision":revision,"before":last_revision,"storage":disk,"cache_growth_bytes":disk.allocated_bytes as i64-prior as i64,"workspace":metrics,"limit_exceeded":exceeded});
         row.as_object_mut()
             .unwrap()
             .extend(details.as_object().unwrap().clone());
@@ -559,7 +609,10 @@ pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
         }
         // Balanced Latin square. Every condition occupies each position once
         // and follows every other condition once per four measured blocks.
-        if let Some(first) = jobs.iter().position(|(_, j)| j["kind"] == "revisions") {
+        if let Some(first) = jobs
+            .iter()
+            .position(|(_, j)| j["kind"] == "revisions" || j["kind"] == "repair-developer")
+        {
             let order = revision_order(iteration, a.warmup).map(|offset| jobs[first + offset]);
             jobs[first..first + 4].copy_from_slice(&order);
         }
@@ -592,6 +645,46 @@ pub fn run(a: &Args, p: &V, r: &mut Run) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn repair_prime_stays_in_session_and_out_of_timed_steps() {
+        let schedule = steps("repair-developer", &["reverse"; 3], "blood", true);
+        assert_eq!(schedule.len(), 5);
+        assert_eq!((schedule[0].index, schedule[0].op), (0, "check"));
+        assert_eq!((schedule[1].index, schedule[1].op), (0, "test"));
+        assert!(schedule.iter().all(|s| s.cache == "session"));
+        assert_eq!(schedule[2].index, 1);
+    }
+    #[test]
+    fn repair_rejects_unrelated_failure() {
+        let step = Step {
+            index: 1,
+            edit: "reverse",
+            op: "test",
+            cache: "session",
+        };
+        let mut v = json!({"executed":2,"passed":1,"failed":1,"cached":0,"ok":false,"choices":[
+            {"name":"probe.m0.fixed priority","cached":false,"observation":{"stop":"Failed","detail":"assert failed in probe.m0.fixed priority"}},
+            {"name":"probe.m0.case0_0","cached":false,"observation":{"stop":"Complete"}}
+        ]});
+        let valid = |v: &V| {
+            verdict(
+                &mut json!({"exit":1,"stdout":v.to_string()}),
+                "blood",
+                step,
+                &json!({"tests":2}),
+                false,
+            )
+            .unwrap()
+        };
+        assert!(valid(&v));
+        v["choices"][0]["observation"]["detail"] = json!("crash");
+        assert!(!valid(&v));
+        v["choices"][0]["observation"]["stop"] = json!("Complete");
+        v["choices"][1]["observation"] =
+            json!({"stop":"Failed","detail":"assert failed in probe.m0.case0_0"});
+        assert!(!valid(&v));
+    }
+
     #[test]
     fn exact_diagnostics() {
         let s = Step {

@@ -41,3 +41,10 @@ It is opt-in and does not change the default toolchain.
 The enum-docs probe tests a separate documentation-only optimization
 against upstream 65572218 and a missing-match regression. See
 enum-docs/README.md for the local patch and its limits.
+
+For a payload enum whose derived ordering changes under a variant
+reorder, see reorder/README.md. This standalone correctness probe compares
+native output, assertion failures and test reuse across edits and repair.
+
+For the cost of retrying unchanged failures versus checking first,
+see repair-loop/README.md. Use --experiment repair-loop --language blood.

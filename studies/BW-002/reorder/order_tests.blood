@@ -1,0 +1,4 @@
+namespace probe
+
+test "red precedes blue" { assert red_first() }
+test "unrelated arithmetic" { assert 2u64 + 3 == 5 }

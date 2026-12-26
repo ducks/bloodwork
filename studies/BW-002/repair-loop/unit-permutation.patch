@@ -1,0 +1,126 @@
+diff --git a/compiler/drive/session/edit.blood b/compiler/drive/session/edit.blood
+index 2232406..8a5d7ae4 100644
+--- a/compiler/drive/session/edit.blood
++++ b/compiler/drive/session/edit.blood
+@@ -1166,6 +1166,52 @@ priv fn checkout_edit_try_bind(
+     }
+ }
+ 
++/// Test whether only the order of public unit variants changed. The
++/// candidate update retains its actual order for tag-sensitive queries.
++/// Never authorize an edit using just the number of reserved names.
++priv fn checkout_unit_permutation(old: blood.query.MemberInput, next: blood.query.MemberInput) -> bool {
++    let before = blood.ingest.hydrate_slot_def(old.form, old.targets) ?? return false
++    let after = blood.ingest.hydrate_slot_def(next.form, next.targets) ?? return false
++    let .Enum { variants: prior, .. } = before.kind else { return false }
++    let .Enum { origin, type_params, ownership, variants, repr, align, attrs } = after.kind else { return false }
++    if prior.len() != variants.len() || type_params.len() != 0 { return false }
++    let changed = false
++    let names = Set.new<str>()
++    for v in prior {
++        if v.private || v.fields.len() != 0 || v.attrs.len() != 0 || !names.insert(v.name.clone()) { return false }
++    }
++    for i in 0..variants.len() {
++        let v = variants[i]
++        if v.name != prior[i].name { changed = true }
++        if v.private || v.fields.len() != 0 || v.attrs.len() != 0 || !names.remove(v.name) { return false }
++    }
++    if !changed { return false }
++    let normalized = after.clone()
++    normalized.kind = .Enum { origin, type_params: type_params.clone(), ownership, variants: prior.clone(), repr, align, attrs: attrs.clone() }
++    let old_bytes = blood.codec.encode(before) ?? return false
++    let normalized_bytes = blood.codec.encode(normalized) ?? return false
++    normalized_bytes == old_bytes
++}
++
++/// Keep every slot, sidecar, index bucket and slot-form table unchanged.
++/// Only the canonical bytes and the two stems derived from them may differ.
++priv fn checkout_enum_permutation(
++    prior: blood_core.DefContent, admitted: blood.query.MemberInput,
++    body: blood_core.DefDraft, slots: Vec<blood_core.DefId>,
++) -> bool {
++    if slots.len() != body.slots.len() || slots != prior.slots { return false }
++    let content = blood_core.DefContent { form: body.form.clone(), slots: slots.clone() }
++    let next = blood.query.decode_form(admitted.name.clone(), content) ?? return false
++    if !checkout_unit_permutation(admitted, next) { return false }
++    next.form.canon = admitted.form.canon.clone()
++    next.form.stem = admitted.form.stem
++    next.form.iface_stem = admitted.form.iface_stem
++    let payload = blood.query.encode_form(next.visibility, next.trust, next.batch, next.form, next.sidecar) ?? return false
++    let (_, buckets) = blood.store_v2.form_buckets(body.form.view_of()) ?? return false
++    let normalized = blood.store_v2.indexed_form(move payload, move buckets) ?? return false
++    normalized == prior.form
++}
++
+ priv fn checkout_edit_build_draft(
+     mut owner: blood.store_v2.Session,
+     cur_pin: blood.query.CacheStamp,
+@@ -1289,7 +1335,9 @@ priv fn checkout_edit_build_draft(
+         // traits, enums, services, and impls), so same-tag edits update the form in place without
+         // rebuilding the catalog. Adding or removing `@derive`, or changing a derived struct's
+         // type parameters, still adds, removes, or mutates an `.Impl` stub and falls back.
+-        if !(tag is .Some(.Fn | .Test | .Const | .Struct)) {
++        // A pure reorder preserves all reserved names but must still invalidate tag consumers.
++        if !(tag is .Some(.Fn | .Test | .Const | .Struct)) &&
++            !(tag is .Some(.Enum) && checkout_enum_permutation(prior, admitted, body, slots)) {
+             fallback = blood.drive_core.QueryFallback.NonFnEdit
+             return .None
+         }
+diff --git a/compiler/drive/session/edit_tests.blood b/compiler/drive/session/edit_tests.blood
+index 125976e..4b6283b 100644
+--- a/compiler/drive/session/edit_tests.blood
++++ b/compiler/drive/session/edit_tests.blood
+@@ -1592,3 +1592,53 @@ test "checkout_edit updates const and struct forms in place without full restage
+         }
+     }
+ }
++
++test "checkout_edit admits public unit variant permutations but restages changed names" {
++    provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
++        let dir = std.os.temp_dir(sse_tmp(), "qv2-enum-permutation")?
++        defer { std.os.remove_all(dir) ?? () }
++        let root = "$dir/ws"
++        for sub in ["std", "probe"] { std.os.mkdir_all("$root/$sub")? }
++        qv2e_write("$root/workspace.blood", "Workspace { members: [\"std\", \"probe\"] }\n")?
++        qv2e_write("$root/std/package.blood", "Package { name: \"std\", trust: .Std }\n")?
++        qv2e_write("$root/std/empty.blood", "namespace std\n")?
++        qv2e_write("$root/probe/package.blood", "Package { name: \"probe\" }\n")?
++        let defs = "$root/probe/color.blood"
++        qv2e_write(defs, "namespace probe\npub enum Color { Red, Blue }\n")?
++        let reader = "namespace probe\npub fn read(c: Color) -> u64 { match c {\n.Red => 1\n.Blue => 2\n} }\n"
++        qv2e_write("$root/probe/read.blood", reader)?
++        let db = "$dir/db"
++        let inv = qv2e_check_inv(db)
++        let id = blood.emit.BinaryIdentity.from_hash(blood.Hash { a: 71, b: 72, c: 73, d: 74 }, "")?
++        let lib = QueryStd {}
++        let off = blood.drive_core.RunProfile.off()
++        let warm = blood.drive_core.env_text("BLOOD_QUERY_V2_COLD") != "1"
++        let full = blood.drive_core.ProfileStage.FallbackFullStage.wire_ordinal()
++        assert qv2_run(inv, root, mut lib, id, mut off)?.code == 0
++        let before = blood.store_v2.recover_tip(k2_store_dir(db))?.current()
++        qv2e_write(defs, "namespace probe\npub enum Color { Blue, Red }\n")?
++        let permutation = qv2_test_profile()
++        assert qv2_run(inv, root, mut lib, id, mut permutation)?.code == 0
++        if warm { assert permutation.stats[full].calls == 0 }
++        assert qv2_run(qv2e_check_inv("$dir/reordered"), root, mut lib, id, mut off)?.code == 0
++        assert_accepted_key_eq(db, "$dir/reordered")?
++        let reordered = blood.store_v2.recover_tip(k2_store_dir(db))?.current()
++        let clean_order = blood.store_v2.recover_tip(k2_store_dir("$dir/reordered"))?.current()
++        assert before.image != reordered.image
++        assert reordered.image == clean_order.image && reordered.indexes == clean_order.indexes
++        qv2e_write(defs, "namespace probe\npub enum Color { Blue, Green }\n")?
++        let rename = qv2_test_profile()
++        let rejected = qv2_run(inv, root, mut lib, id, mut rename)?
++        let cold_rename = qv2_run(qv2e_check_inv("$dir/renamed"), root, mut lib, id, mut off)?
++        assert rejected.code != 0 && rejected.code == cold_rename.code
++        assert rejected.text == cold_rename.text && rejected.text.contains("Red")
++        if warm { assert rename.stats[full].calls == 1 }
++        qv2e_write(defs, "namespace probe\npub enum Color { Red, Blue, Green }\n")?
++        let variants = qv2_test_profile()
++        let edited = qv2_run(inv, root, mut lib, id, mut variants)?
++        let clean = qv2_run(qv2e_check_inv("$dir/invalid"), root, mut lib, id, mut off)?
++        assert edited.code != 0 && edited.code == clean.code
++        assert edited.text == clean.text && edited.text.contains("Green")
++        if warm { assert variants.stats[full].calls == 1 }
++    }
++}
