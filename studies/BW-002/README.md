@@ -37,3 +37,7 @@ need an independent review of coverage, configuration and artifacts.
 
 For the isolated compiler intervention on 0.0.23, see backport/README.md.
 It is opt-in and does not change the default toolchain.
+
+The enum-docs probe tests a separate documentation-only optimization
+against upstream 65572218 and a missing-match regression. See
+enum-docs/README.md for the local patch and its limits.
