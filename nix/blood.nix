@@ -59,5 +59,6 @@ runCommand "blood-toolchain-0.0.23" { nativeBuildInputs = [ makeWrapper ]; } ''
   BLOOD_STD_STORE=0 ${binary}/bin/blood build --std-store $out/std-store
   cp -r pkg/verify $out/verify
   makeWrapper ${binary}/bin/blood $out/bin/blood --set BLOOD_STD_STORE $out/std-store \
+    --set BLOOD_WASM_LD ${lld}/bin/wasm-ld \
     --run 'case "$*" in *wasm32-*) export BLOOD_CC=${clang.cc}/bin/clang ;; *) export BLOOD_CC=${clang}/bin/clang ;; esac'
 ''

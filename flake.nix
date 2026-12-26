@@ -25,6 +25,18 @@
       checks = each (
         p: a: {
           inherit (a) default;
+          wasi = p.runCommand "blood-wasi-linker" { nativeBuildInputs = [ a.blood ]; } ''
+            export HOME=$TMPDIR BLOOD_CACHE_DIR=$TMPDIR/cache
+            # Blood searches versioned host linkers before an unversioned wasm-ld.
+            mkdir bin probe
+            ln -s ${p.coreutils}/bin/false bin/wasm-ld-18
+            export PATH="$PWD/bin:$PATH"
+            cp ${./experiments/009-webassembly}/*.blood probe/
+            cd probe
+            blood build --release --target wasm32-wasip1 -o sum.wasm
+            test -s sum.wasm
+            cp sum.wasm "$out"
+          '';
           hello = p.runCommand "blood-smoke" { nativeBuildInputs = [ a.blood ]; } ''
             export HOME=$TMPDIR BLOOD_CACHE_DIR=$TMPDIR/cache
             blood new smoke
