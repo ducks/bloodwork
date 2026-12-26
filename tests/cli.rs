@@ -135,3 +135,41 @@ fn study_registry_and_manifest() {
     assert_eq!(plan["jobs"][0]["edges"], 3);
     assert_eq!(plan["iterations"], 1);
 }
+
+#[test]
+fn retry_plan_counts_setup_and_first_failure() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut args = vec![
+        "study",
+        "plan",
+        "BW-002",
+        "--experiment",
+        "repair-loop",
+        "--language",
+        "blood",
+        "--iterations",
+        "1",
+        "--warmup",
+        "0",
+        "--retries",
+        "50",
+    ];
+    for expected in [52, 53] {
+        let plan: Value = serde_json::from_slice(&cli(&args, temp.path(), 0).stdout).unwrap();
+        assert_eq!(plan["planned_processes"], expected);
+        assert_eq!(plan["jobs"].as_array().unwrap().len(), 1);
+        assert_eq!(plan["jobs"][0]["kind"], "repair-retries");
+        assert_eq!(plan["jobs"][0]["edits"].as_array().unwrap().len(), 51);
+        args.push("--prime-check");
+    }
+    cli(
+        &["study", "plan", "BW-002", "--retries", "1"],
+        temp.path(),
+        2,
+    );
+    cli(
+        &["study", "plan", "BW-002", "--retries", "0"],
+        temp.path(),
+        2,
+    );
+}

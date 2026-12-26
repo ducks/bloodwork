@@ -242,3 +242,6 @@ code { font-family: 'Liberation Mono',monospace; }
 @media (max-width: 410px) {
     .measurements { font-size: .88em; }
 }
+.retry-figure { border-block: 2px solid; padding-block: 1.5em; }
+.retry-figure img { width: 100%; max-width: 1080px; margin: auto; }
+.retry-figure figcaption { max-width: 74ch; margin: 1em auto 0; font-size: clamp(16px,1.15vw,21px); line-height: 1.45; }

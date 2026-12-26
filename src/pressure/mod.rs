@@ -56,6 +56,10 @@ pub struct Options {
     #[arg(long)]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     prime_check: bool,
+    /// Run only the first failed test and this many unchanged retries (repair-loop).
+    #[arg(long, value_parser = clap::value_parser!(u16).range(1..=5000))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    retries: Option<u16>,
     /// Capture Blood query profiling on stderr in a separate instrumented run.
     #[arg(long)]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -202,6 +206,10 @@ fn plan(a: &mut Args) -> Result<V> {
         !o.prime_check || exp == "repair-loop",
         "--prime-check requires --experiment repair-loop"
     );
+    ensure!(
+        o.retries.is_none() || exp == "repair-loop",
+        "--retries requires --experiment repair-loop"
+    );
     if exp == "repair-loop" {
         ensure!(
             o.edit.is_none() && o.edits.is_none(),
@@ -306,7 +314,14 @@ fn plan(a: &mut Args) -> Result<V> {
         if exp == "enum-docs" {
             add(key, n, "enum-docs", vec!["E26"; length])?
         }
-        if exp == "repair-loop" {
+        if let Some(retries) = o.retries {
+            add(
+                key,
+                n,
+                "repair-retries",
+                vec!["reverse"; usize::from(retries) + 1],
+            )?;
+        } else if exp == "repair-loop" {
             add(key, n, "repair-developer", vec!["reverse"; 3])?;
             add(key, n, "repair-defensive", vec!["reverse"; 4])?;
             add(
