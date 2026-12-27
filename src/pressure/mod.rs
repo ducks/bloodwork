@@ -60,6 +60,14 @@ pub struct Options {
     #[arg(long, value_parser = clap::value_parser!(u16).range(1..=5000))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     retries: Option<u16>,
+    /// Divide 96 fixed score assertions into 4 or 96 tests in a retry session.
+    #[arg(long)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    test_groups: Option<usize>,
+    /// Arithmetic modules reading the reordered enum in the 96-module grouped fixture.
+    #[arg(long, value_parser=clap::value_parser!(u16).range(1..=96))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enum_users: Option<u16>,
     /// Capture Blood query profiling on stderr in a separate instrumented run.
     #[arg(long)]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -210,6 +218,16 @@ fn plan(a: &mut Args) -> Result<V> {
         o.retries.is_none() || exp == "repair-loop",
         "--retries requires --experiment repair-loop"
     );
+    ensure!(
+        o.enum_users.is_none() || (n == 96 && o.test_groups == Some(96)),
+        "--enum-users requires --modules 96 --test-groups 96"
+    );
+    if let Some(groups) = o.test_groups {
+        ensure!(
+            o.retries.is_some() && matches!(groups, 4 | 96) && matches!(n, 4 | 96),
+            "--test-groups requires --retries and 4 or 96 modules and groups"
+        );
+    }
     if exp == "repair-loop" {
         ensure!(
             o.edit.is_none() && o.edits.is_none(),
@@ -242,7 +260,8 @@ fn plan(a: &mut Args) -> Result<V> {
                     <= o.max_edges,
             "graph limit exceeded"
         );
-        let bytes = size * (900 + 150 * f) + count * 180;
+        let bytes =
+            size * (900 + 150 * f) + count * 180 + if o.test_groups.is_some() { 16384 } else { 0 };
         ensure!(
             (bytes as u64) < o.max_disk.saturating_mul(1048576)
                 && bytes as u64 * 5 < o.max_memory.saturating_mul(1048576),
@@ -433,7 +452,7 @@ fn generate(a: &Args, p: &V) -> Result<()> {
     write(base.join("model.json"), &json!(m))?;
     fs::write(base.join("graph.dot"), m.dot())?;
     for l in strings(&p["languages"]) {
-        let (files, mut info) = m.render(
+        let (files, mut info) = m.render_grouped(
             l,
             if a.pressure.experiment.as_deref() == Some("repair-loop") {
                 "ordered"
@@ -442,6 +461,8 @@ fn generate(a: &Args, p: &V) -> Result<()> {
             },
             target,
             1,
+            a.pressure.test_groups,
+            a.pressure.enum_users,
         )?;
         apply(&base.join(l), &Files::new(), &files)?;
         info["hashes"] = json!(hashes(&files));

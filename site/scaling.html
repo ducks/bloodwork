@@ -38,7 +38,7 @@
 <section class="sheet">
     <div>
         <h2>What grew with the project?</h2>
-        <p>We added consumers of a shared enum while keeping the dependency graph one level deep. Every new module also added one arithmetic test. We can’t yet separate the cost of more dependents from the cost of more tests.</p>
+        <p>We added consumers of a shared enum while keeping the dependency graph one level deep. Every new module also added one arithmetic test. Those runs changed both counts together. In <a class="text-link" href="forgetting.html">The Cost of Forgetting</a> we held the test count fixed and varied how many modules used the enum.</p>
     </div>
     <div>
         <p>We verified 32 sessions and 1,680 commands, including the four-module baseline. Every unchanged retry reused all arithmetic passes and reran the failing assertion. We ran sizes in ascending order on one shared Linux i7-7700K using development builds. Load varied substantially.</p>

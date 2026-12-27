@@ -173,3 +173,32 @@ fn retry_plan_counts_setup_and_first_failure() {
         2,
     );
 }
+
+#[test]
+fn fanout_requires_a_fixed_grouped_workload() {
+    let temp = tempfile::tempdir().unwrap();
+    let common = [
+        "study",
+        "plan",
+        "BW-002",
+        "--language",
+        "blood",
+        "--experiment",
+        "repair-loop",
+        "--retries",
+        "50",
+        "--enum-users",
+    ];
+    for (count, modules, groups, code) in [
+        ("0", "96", "96", 2),
+        ("97", "96", "96", 2),
+        ("1", "4", "96", 2),
+        ("1", "96", "4", 2),
+        ("1", "96", "96", 0),
+        ("96", "96", "96", 0),
+    ] {
+        let mut args = common.to_vec();
+        args.extend([count, "--modules", modules, "--test-groups", groups]);
+        cli(&args, temp.path(), code);
+    }
+}

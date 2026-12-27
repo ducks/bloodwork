@@ -137,3 +137,16 @@ REMEMBERING.md follows the same failure for 50 unchanged retries and
 reports when upstream overtook the patch on CPU and elapsed time.
 
 SCALING.md repeats the crossover study with 4, 16, 48 and 96 modules.
+
+FACTORS.md varies module count and test grouping independently while
+keeping all 96 arithmetic assertions and their expected values fixed.
+
+[FANOUT.md](FANOUT.md) varies the number of enum users at a fixed project size and compares query counters with test reuse.
+
+[RESTAGE.md](RESTAGE.md) tests whether publishing a staged enum reorder removes repeated query work.
+
+[ANCESTOR.md](ANCESTOR.md) traces why restaging increases first-failure checks and tests reuse of the previous test cache.
+
+[REUSE.md](REUSE.md) tests exact-coverage reuse against invalid cache inputs and compares four development builds.
+
+[PREPUB.md](PREPUB.md) specifies the clean replication, mirrored blocks and adapted Soft Serve transfer test.

@@ -134,6 +134,31 @@ impl Model {
         target: usize,
         round: usize,
     ) -> Result<(Files, V)> {
+        self.render_grouped(lang, edit, target, round, None, None)
+    }
+    pub fn render_grouped(
+        &self,
+        lang: &str,
+        edit: &str,
+        target: usize,
+        round: usize,
+        groups: Option<usize>,
+        enum_users: Option<u16>,
+    ) -> Result<(Files, V)> {
+        if let Some(count) = enum_users {
+            ensure!(
+                self.modules == 96 && groups == Some(96) && (1..=96).contains(&count),
+                "invalid enum user count"
+            );
+        }
+        if let Some(g) = groups {
+            ensure!(
+                matches!(edit, "ordered" | "reverse")
+                    && matches!(g, 4 | 96)
+                    && matches!(self.modules, 4 | 96),
+                "unsupported test grouping"
+            );
+        }
         if matches!(edit, "E11" | "E12") {
             let n = if edit == "E11" {
                 self.modules + 1
@@ -239,6 +264,9 @@ impl Model {
                 s += &format!(
                     "@derive(std.Eq, std.Ord, Copy)\npub enum Adjustment {{ {variants} }}\npriv fn fixed_first() -> bool {{\n    std.Ord.cmp(Adjustment.Fixed, Adjustment.Double) is .{cmp}\n}}\ntest \"fixed priority\" {{ assert fixed_first() }}\n"
                 );
+                if enum_users.is_some() {
+                    s += "@derive(std.Eq, std.Ord, Copy)\npub enum Allocation { Fixed, Double }\n";
+                }
                 tests += 1;
             }
             let extra = if e == "E10" { ", pub extra: u64" } else { "" };
@@ -254,8 +282,11 @@ impl Model {
             }
             let mut score = offset;
             for j in 0..self.functions {
+                // In the factorial fixture, the same four scoring rules repeat
+                // across modules so each logical input keeps its expected value.
+                let rule = if groups.is_some() { i % 4 } else { i };
                 let factor = 2
-                    + (self.seed % 17 + i as u64 + j as u64) % 13
+                    + (self.seed % 17 + rule as u64 + j as u64) % 13
                     + if j == 0 && matches!(e, "E06" | "E20") {
                         delta
                     } else {
@@ -263,9 +294,15 @@ impl Model {
                     };
                 score = (score * factor + bias) % 65521;
                 if enum_docs && j == 0 {
-                    // The hub's public enum is consumed in every arithmetic module.
+                    // 37 is coprime to 96. Spread each nested subset across the
+                    // project while keeping the same two hub definitions.
+                    let mode = if enum_users.is_some_and(|n| i * 37 % 96 >= usize::from(n)) {
+                        "Allocation"
+                    } else {
+                        "Adjustment"
+                    };
                     s += &format!(
-                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.Adjustment.Fixed }} else {{ probe.m0.Adjustment.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
+                        "fn step0(x: u64) -> u64 {{\n    let mode = if x % 2 == 0 {{ probe.m0.{mode}.Fixed }} else {{ probe.m0.{mode}.Double }}\n    let adjustment: u64 = match mode {{\n        .Fixed => BIAS\n        .Double => BIAS + 1\n    }}\n    (x * {factor} + adjustment) % 65521\n}}\n"
                     );
                     if offset % 2 == 1 {
                         score = (score + 1) % 65521;
@@ -310,7 +347,12 @@ impl Model {
             s += &format!("pub fn total() -> u64 {{\n    {expr}\n}}\n");
             expected += value;
             main += &format!("    let y{i} = {}total(){semi}\n", path(i));
-            for k in 0..=usize::from(e == "E13") {
+            let cases = if groups.is_some() {
+                0
+            } else {
+                1 + usize::from(e == "E13")
+            };
+            for k in 0..cases {
                 let op = if e == "E14" { " + 1" } else { "" };
                 s += &if rust {
                     format!(
@@ -333,16 +375,50 @@ impl Model {
         } else {
             "    std.sys.Stdio.write_out(std.json.encode(answer))?\n}\n"
         };
+        if let Some(g) = groups {
+            let width = 96 / g;
+            for k in 0..g {
+                main += &format!("test \"batch{k}\" {{\n");
+                for case in k * width..(k + 1) * width {
+                    let input = case as u64 + 1;
+                    let mut value = input;
+                    for j in 0..self.functions {
+                        let multiplier = 2 + (self.seed % 17 + (case % 4) as u64 + j as u64) % 13;
+                        let bias = if j == 0 && input % 2 == 1 { 2 } else { 1 };
+                        value = (value * multiplier + bias) % 65521;
+                    }
+                    let module = path(case % self.modules);
+                    main += &format!(
+                        "    assert {module}score({module}Input {{ value: {input} }}) == {value}u64\n"
+                    );
+                }
+                main += "}\n";
+                tests += 1;
+            }
+        }
         files.insert(format!("main.{ext}"), main);
         let lines: usize = files
             .iter()
             .filter(|(p, _)| p.starts_with('m'))
             .map(|(_, s)| s.lines().count())
             .sum();
-        Ok((
-            files,
-            json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(repair)+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]}),
-        ))
+        let mut metrics = json!({"generator":1,"backend":lang,"backend_version":1,"units":1,"modules":self.modules,"source_lines":lines,"types":self.modules+usize::from(enum_docs),"functions":self.modules*(self.functions+2)+1+usize::from(repair)+usize::from(matches!(edit,"generic-control"|"E18")),"tests":tests,"expected":expected,"edges":self.graph["edges"],"depth":self.graph["depth"]});
+        if let Some(g) = groups {
+            metrics["test_groups"] = json!(g);
+            metrics["score_assertions"] = json!(96);
+            metrics["backend_version"] = json!(2);
+        }
+        if let Some(n) = enum_users {
+            metrics["backend_version"] = json!(3);
+            metrics["types"] = json!(self.modules + 2);
+            metrics["enum_users"] = json!(n);
+            metrics["enum_user_modules"] = json!(
+                (0..self.modules)
+                    .filter(|i| i * 37 % 96 < usize::from(n))
+                    .collect::<Vec<_>>()
+            );
+        }
+        Ok((files, metrics))
     }
 }
 pub fn hashes(files: &Files) -> Files {
@@ -396,6 +472,79 @@ mod tests {
         );
         assert!(Model::new("heart", 1, 2, 42).is_err());
         assert!(Model::new("cycle", 5, 2, 42).is_err());
+    }
+    #[test]
+    fn fanout_changes_only_the_referenced_enum() {
+        let m = Model::new("heart", 96, 4, 42).unwrap();
+        let mut normalized = None;
+        for n in [1, 16, 48, 96] {
+            let render = |edit| {
+                m.render_grouped("blood", edit, 0, 0, Some(96), Some(n))
+                    .unwrap()
+            };
+            let (mut files, metrics) = render("ordered");
+            assert_eq!(metrics["tests"], 97);
+            assert_eq!(metrics["types"], 98);
+            let (reversed, after) = render("reverse");
+            assert_eq!(metrics, after);
+            let mut expected = files.clone();
+            let hub = expected.get_mut("m0.blood").unwrap();
+            *hub = hub.replace(
+                "enum Adjustment { Fixed, Double }",
+                "enum Adjustment { Double, Fixed }",
+            );
+            assert_eq!(expected, reversed);
+            let mut users = 0;
+            for i in 0..96 {
+                let src = files.get_mut(&format!("m{i}.blood")).unwrap();
+                let uses = src.matches("probe.m0.Adjustment.").count();
+                users += usize::from(uses == 2);
+                assert_eq!(uses + src.matches("probe.m0.Allocation.").count(), 2);
+                *src = src.replace("probe.m0.Allocation.", "probe.m0.Adjustment.");
+            }
+            assert_eq!(users, usize::from(n));
+            assert_eq!(&files, normalized.get_or_insert_with(|| files.clone()));
+        }
+    }
+
+    #[test]
+    fn grouping_preserves_inputs_and_expected_scores() {
+        let mut reference = None;
+        for n in [4, 96] {
+            let model = Model::new("heart", n, 4, 42).unwrap();
+            let mut same_source = None;
+            for groups in [4, 96] {
+                let (mut files, info) = model
+                    .render_grouped("blood", "ordered", 0, 0, Some(groups), None)
+                    .unwrap();
+                assert_eq!(info["tests"], groups + 1);
+                let (reversed, _) = model
+                    .render_grouped("blood", "reverse", 0, 0, Some(groups), None)
+                    .unwrap();
+                let mut expected = files.clone();
+                let hub = expected.get_mut("m0.blood").unwrap();
+                *hub = hub.replace("Fixed, Double", "Double, Fixed");
+                assert_eq!(expected, reversed);
+                let main = files.remove("main.blood").unwrap();
+                let cases: Vec<_> = main
+                    .lines()
+                    .filter_map(|line| {
+                        line.split_once("value: ")
+                            .map(|(_, answer)| answer.to_string())
+                    })
+                    .collect();
+                assert_eq!(cases.len(), 96);
+                assert_eq!(main.matches("test \"batch").count(), groups);
+                assert_eq!(&cases, reference.get_or_insert_with(|| cases.clone()));
+                let assertions = main
+                    .lines()
+                    .filter(|l| l.starts_with("    assert "))
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                files.insert("main.blood".into(), assertions);
+                assert_eq!(&files, same_source.get_or_insert_with(|| files.clone()));
+            }
+        }
     }
     #[test]
     fn repair_revisions_keep_the_arithmetic_and_test_constant() {

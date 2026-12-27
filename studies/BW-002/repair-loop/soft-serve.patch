@@ -1,0 +1,29 @@
+--- a/main.blood
++++ b/main.blood
+@@ -17,10 +17,13 @@
+ @derive(Copy)
+ struct Pilot { offline: bool, slot: u64, generation: u64 }
+ 
+-fn priority(kind: str) -> u64 {
+-    if kind == "fail" { 0 } else if kind == "complete" { 1 }
+-    else if kind == "timeout" { 2 } else if kind == "submit" { 3 }
+-    else if kind == "cancel" { 4 } else { 5 }
++@derive(std.Eq, std.Ord, Copy)
++pub enum Priority { Fail, Complete, Timeout, Submit, Cancel, Recover }
++
++fn priority(kind: str) -> Priority {
++    if kind == "fail" { .Fail } else if kind == "complete" { .Complete }
++    else if kind == "timeout" { .Timeout } else if kind == "submit" { .Submit }
++    else if kind == "cancel" { .Cancel } else { .Recover }
+ }
+ 
+ // Linear scan retains insertion order for ties.
+@@ -28,7 +31,7 @@
+     let best = calendar.len()
+     for i in 0..calendar.len() {
+         if best == calendar.len() || calendar[i].at_ms < calendar[best].at_ms ||
+-            (calendar[i].at_ms == calendar[best].at_ms && priority(calendar[i].kind) < priority(calendar[best].kind)) {
++            (calendar[i].at_ms == calendar[best].at_ms && std.Ord.cmp(priority(calendar[i].kind), priority(calendar[best].kind)) is .Less) {
+             best = i
+         }
+     }

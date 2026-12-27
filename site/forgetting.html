@@ -1,0 +1,78 @@
+<div class="page-heading note">
+    <div class="mono label"><a class="text-link" href="blood-pressure.html">Blood Pressure</a> / BW-002.5 · <time datetime="2026-12-27">27 Dec 2026</time></div>
+    <h1>The Cost of Forgetting</h1>
+</div>
+<section class="sheet">
+    <div>
+        <h2>What did the compiler forget?</h2>
+        <p>Blood had saved the work. It could even find it. But after we changed the order of two enum variants, the compiler declined to use the results it had just computed.</p>
+        <p>We changed how Blood checks whether those results still apply. With 96 modules using the enum, the combined changes cut elapsed time by <b>32.4%</b> for one failed test run and three unchanged retries.</p>
+    </div>
+    <div>
+        <table class="measurements">
+            <caption class="mono">Median savings against upstream · Five blocks</caption>
+            <thead><tr><th scope="col">Workload</th><th scope="col">Time saved</th><th scope="col">Reduction</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">96 users</th><td>2.90 s</td><td>32.4%</td></tr>
+                <tr><th scope="row">One user</th><td>3.04 s</td><td>34.5%</td></tr>
+                <tr><th scope="row">Soft Serve</th><td>2.90 s</td><td>34.6%</td></tr>
+            </tbody>
+        </table>
+        <p>A user here is a module that refers to the edited enum. Both generated projects had 96 modules and 97 tests.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>One failure, four ways to handle it</h2>
+        <p>Our <a class="text-link" href="scaling.html">earlier patch</a> let Blood update a reordered enum in place. The first failure arrived sooner. On every retry, Blood reused all 96 passing tests but applied the same edit again.</p>
+        <p>We tried saving the new source state even when the assertion failed. That stopped the repeated work. It also raised the first run from 98 checks to 675.</p>
+    </div>
+    <div>
+        <table class="measurements">
+            <caption class="mono">Compiler checks · 96 users · Separate profiles</caption>
+            <thead><tr><th scope="col">Build</th><th scope="col">First failure</th><th scope="col">Retry</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Upstream</th><td>675</td><td>0</td></tr>
+                <tr><th scope="row">Reorder in place</th><td>98</td><td>98</td></tr>
+                <tr><th scope="row">Also save state</th><td>675</td><td>0</td></tr>
+                <tr><th scope="row">Also reuse results</th><td><b>98</b></td><td><b>0</b></td></tr>
+            </tbody>
+        </table>
+        <p>These counts measure new check results accepted by the query engine. Zero checks still meant running the failing assertion.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>The previous generation was still there</h2>
+        <p>Saving the edit advanced the source store to generation two. The test cache still belonged to generation one. Blood normally considered an older cache only when it could also consult a workspace cache. Starting with a test left us without one.</p>
+        <p>We let Blood try its existing validation for older results with exactly the same query coverage. A mismatch, a cache mixing different selections or a missing snapshot triggered a rebuild in our regression tests.</p>
+    </div>
+    <div>
+        <h2>When did it pay off?</h2>
+        <p>At 96 users, adding reuse to the build that already saved state cut total elapsed time by <b>7.2%</b>. The larger 32.4% figure includes all three changes.</p>
+        <p>For someone who stopped after the first failure, the original reorder patch was faster by a median 45 ms. By the first unchanged retry the combined build was ahead by 372 ms. The lead changed hands in all five blocks.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>Did the ice cream arrive?</h2>
+        <p>In <a class="text-link" href="operation-soft-serve.html">Operation Soft Serve</a>, a delivery completed exactly at its deadline counts as delivered. We replaced the scheduler’s numeric event priorities with an ordered enum in a separate copy. Upstream and the combined build each matched the independent Rust reference on all 128 scenarios.</p>
+        <p>Then we swapped completion and timeout. The existing test reported “failed” where it expected “delivered.” Both builds caught the error every time. The combined build did three checks on the first failure, down from seven. Both did zero on retry.</p>
+    </div>
+    <div>
+        <h2>How much did the slowest block matter?</h2>
+        <p>In four blocks the combined build saved between 2.85 and 3.08 seconds on the scheduler. In the third block it saved 7.37 seconds. Both builds slowed down. We kept every run and don’t know what caused the slowdown.</p>
+        <p>This was one adapted program with one test. We compared only upstream and the combined build here. We can’t isolate how much of the improvement came from cache reuse alone.</p>
+    </div>
+</section>
+<section class="sheet">
+    <div>
+        <h2>How we measured</h2>
+        <p>We ran 100 timed sessions on one Linux i7-7700K with four workers, development builds and the daemon disabled. Each session started with a fresh cache and one passing test command. We excluded that setup and kept ten profiling sessions separate.</p>
+    </div>
+    <div>
+        <p>Each block ran the builds in one order and then in reverse. We averaged the two sessions per build, calculated savings within the block and took the median across five blocks. These are local measurements of a repeated failure.</p>
+        <p><a class="text-link" href="forgetting.json">Session times, query counts and block comparisons (JSON)</a></p>
+        <a class="text-link" href="https://github.com/ducks/bloodwork/blob/5c96091e8d7ff5242941945edc1b9089376928e9/studies/BW-002/repair-loop/PREPUB.md">Protocol, source revisions and reproduction commands ↗</a>
+    </div>
+</section>

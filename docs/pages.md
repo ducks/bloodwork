@@ -62,6 +62,11 @@ the pilot data. Review the table and session sums against the extract. Its
 measurements come from a dirty development checkout documented in
 studies/BW-002/FINDINGS.md. The earlier two-test fixture remains separate.
 
+For BW-002.5, follow studies/BW-002/repair-loop/PREPUB.md to verify the
+collection. Compare the public extract with the verified local data using
+`python3 -B studies/BW-002/repair-loop/publish_prepub.py results/prepub.vk7_6dxl | cmp - site/forgetting.json`.
+Keep timing sessions and profiles separate when updating the article.
+
 Keep the homepage, methodology and source guide useful across studies.
 The directory lists study titles and statuses. Put individual examples,
 commands, tool versions, measurements and data links on the study pages.

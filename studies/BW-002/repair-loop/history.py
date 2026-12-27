@@ -43,8 +43,8 @@ def prefixes(rows):
     return totals
 
 
-def audit(rows, checked, retries=None, modules=4):
-    tests = modules + 1
+def audit(rows, checked, retries=None, modules=4, groups=None):
+    tests = (modules if groups is None else groups) + 1
     count = 17 + 4 * checked if retries is None else retries + 2 + checked
     require(len(rows) == count, "incomplete session")
     for row in rows:
@@ -68,6 +68,9 @@ def audit(rows, checked, retries=None, modules=4):
                 and row["exit"] == int(index > 0), "unexpected sequence")
         if index > 1:
             require(row["changes"] == {} and row["cache_mode"] == "unchanged", "unexpected edit")
+        if groups is not None:
+            require(row["metrics"]["test_groups"] == groups
+                    and row["metrics"]["score_assertions"] == 96, "wrong grouping")
         result = json.loads(row["stdout"])
         require(row["elapsed_ns"] > 0 and row["peak_rss_bytes"] > 0, "missing resource sample")
         compilers.add(result["compiler_hash"])
