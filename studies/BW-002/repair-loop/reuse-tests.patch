@@ -1,0 +1,74 @@
+--- a/compiler/query/cache/facts_tests.blood
++++ b/compiler/query/cache/facts_tests.blood
+@@ -1392,3 +1392,71 @@
+         cold2.close()
+     }
+ }
++
++test "selected ancestor without workspace rejects mismatched, mixed and unavailable bases and isolates unrelated failures" {
++    provide { std.sim.SimDisk } {
++        provide { std.sys.SimFs, std.sys.Process.Test } {
++            let cuts = blood.store_v2.Cuts {}
++            blood.store_v2.initialize("/store", 7, "app", mut cuts)?
++            std.sys.Fs.make_dir_all("/cache")?
++            let src = "fn a(x: u64) -> u64 { x + 1 }\nfn b(x: u64) -> u64 { x + 2 }"
++            let initial = real_check(src, cutoff_request())?
++            defer initial.close()
++            assert initial.is_clean()
++            let a = member_product(find_def_id(mut initial, "a", 16)?, .Access)
++            let b = member_product(find_def_id(mut initial, "b", 16)?, .Access)
++            let q = cutoff_request()
++            q.borrow_dir = .None
++            q.scope = .Roots([b])
++            // A private, unpublished snapshot supplies a well-shaped but unavailable base.
++            let other = real_owner("fn a(x: u64) -> u64 { x + 3 }\nfn b(x: u64) -> u64 { x + 2 }")?
++            let absent = other.current()
++            for name in ["exact", "different", "mixed", "missing", "broken"] {
++                q.cache_dir = "/cache/$name"
++                std.sys.Fs.make_dir_all(q.cache_dir)?
++                let first = if name == "different" || name == "mixed" || name == "broken" { a } else { b }
++                let warm = QuerySession.check(real_owner(src)?, QueryRequest { scope: .Roots([first]), ..q.clone() })?
++                defer warm.close()
++                assert warm.is_clean()
++                if name == "mixed" {
++                    let more = QuerySession.check(real_owner(src)?, q.clone())?
++                    defer more.close()
++                    assert more.is_clean()
++                }
++                let seal = read_seal(q.cache_dir)?
++                assert seal.mixed == (name == "mixed")
++                assert (seal.coverage == seal_coverage(q)) == (first == b || name == "mixed")
++                if name == "missing" {
++                    seal.pin.snapshot = absent
++                    seal.pin.fence.head = absent.id()
++                    assert seal_shape_ok(seal)
++                    std.sys.Fs.write_atomic(seal_path(q.cache_dir, .BranchGreen), seal_bytes(seal, .BranchGreen, .None).view_of())?
++                    assert read_seal(q.cache_dir)? == seal
++                }
++            }
++            let edit = real_owner("fn a(x: u64) -> u64 { false }\nfn b(x: u64) -> u64 { x + 2 }")?
++            edit.publish(mut cuts)?
++            let tip = blood.store_v2.recover_tip("/store")?
++            let unavailable = try { tip.admit_delta(absent.id())?; false } catch {
++                blood.store_v2.DiskFault.Unavailable => true
++                _ => ?
++            }
++            assert unavailable
++            for name in ["exact", "different", "mixed", "missing", "broken"] {
++                q.cache_dir = "/cache/$name"
++                q.scope = if name == "broken" { .Roots([a]) } else { .Roots([b]) }
++                let cold = QuerySession.inspect(blood.store_v2.recover_tip("/store")?, QueryRequest { mode: .Cold, ..q.clone() })?
++                defer cold.close()
++                let result = QuerySession.check(blood.store_v2.recover_tip("/store")?, q.clone())?
++                defer result.close()
++                assert cold.is_clean() == (name != "broken")
++                assert result.is_clean() == cold.is_clean()
++                if name != "broken" {
++                    assert result.replay_evidence()?.0 == cold.replay_evidence()?.0
++                    assert result.reader.cache.ancestor == (name == "exact")
++                    assert result.result.stats.rebuilds == (if name == "exact" { 0 } else { 1 })
++                }
++            }
++        }
++    }
++}

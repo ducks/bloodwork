@@ -1,0 +1,34 @@
+--- a/compiler/query/wave/engine.blood
++++ b/compiler/query/wave/engine.blood
+@@ -497,6 +497,13 @@
+             }
+         }
+         cache.opened = opened
++        let probe = provide { std.sys.SystemEnv } { std.sys.Env.var("BW_ANCESTOR") } ?? ""
++        if probe != "" && request.scope is .Roots {
++            let prior_gen = if opened is .Some(old) { old.pin.fence.generation.value } else { 0u64 }
++            provide { std.sys.SystemStdio } {
++                std.sys.Stdio.eprintln("bw-parent mode=$probe gen=${before.generation.value} opened=$prior_gen at_owner=$at_owner workspace=${request.borrow_dir is .Some(_)} attached=${cache.parent is .Some(_)} ancestor=${cache.ancestor} borrowed=$borrowed")
++            }
++        }
+         let reduced = seed_std(mut cache, mut owner, request)
+         let seed_parent = allow_seed_parent && borrowed && cache.foreign && publication is .ReadOnly &&
+             cache.mode is .Incremental && cache.parent is .Some(_) && parent_stamp is .Some(_) &&
+@@ -786,6 +793,17 @@
+             .None => ()
+         }
+     }
++    // Diagnostic only. Keep the normal exact-coverage and delta validation.
++    if at_owner && request.borrow_dir is .None && opened is .Some(old) &&
++        publication is .WhenClean && old.pin.fence.generation.value < before.generation.value {
++        let probe = provide { std.sys.SystemEnv } { std.sys.Env.var("BW_ANCESTOR") } ?? ""
++        if probe == "on" {
++            if open_ancestor_cache(mut owner, before, request, old, false) is .Some(saved) {
++                saved.opened = opened
++                return .Some(move saved)
++            }
++        }
++    }
+     if opened is .Some(prior) && request.borrow_dir is .Some(ws_dir) {
+         // An older ancestor has a non-empty delta, so `.WhenClean` cross-root reuse is allowed
+         // only at `parent` when `ws_dir` holds a clean workspace seal certifying `parent`.

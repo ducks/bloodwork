@@ -1,0 +1,51 @@
+--- a/compiler/drive/qv2/import.blood
++++ b/compiler/drive/qv2/import.blood
+@@ -58,6 +58,7 @@
+ priv struct ImportSite { path: str, lineage: blood.ingest.Lineage, text: u32, map: u32, origin: ImportSiteOrigin = .Local }
+ 
+ struct ImportSites {
++    enum_permutation: bool = false
+     origin: CheckoutTextOrigin = .Local
+     library: StdOverlay = StdOverlay {}
+     sources: Map<blood_core.DefName, compiler.UnitSource> = Map.new()
+--- a/compiler/drive/session/edit.blood
++++ b/compiler/drive/session/edit.blood
+@@ -1341,6 +1341,7 @@
+             fallback = blood.drive_core.QueryFallback.NonFnEdit
+             return .None
+         }
++        if tag is .Some(.Enum) { edited.enum_permutation = true }
+         edits.push(.UpdateDef { id, body })
+     }
+     // A born function or test answers the buckets a complete import computes: none for a
+@@ -2264,12 +2265,18 @@
+     // Seed a cold generation-0 staged head, or advance an existing staged-only head (never a
+     // `BranchGreen`-sealed or unmarked accepted head) after an eligible `checkout_edit` fallback
+     // so repeat `blood test` runs stop repeating `FallbackFullStage`, matching scoped `check`.
+-    if move stage_cold_target is .Some(target0) && projection is .Complete && sites.reuse is .None &&
++    // A single verified enum permutation can reuse the verified staged catalog. Advance only a
++    // staged-only fence. Test success and checked seals remain independent.
++    let restage = reuse && !was_cold && sites.enum_permutation && edits_len == 1 && inv.cmd is .Test &&
++        checkout_policy is .Some && sites.reuse_slot is .Staged && sites.reuse is .Some &&
++        staged_ix is .Some && fallback is .NoFallback
++    if move stage_cold_target is .Some(target0) && projection is .Complete && (sites.reuse is .None || restage) &&
+         q.index is .BranchGreen &&
+         policy.store_cap() is .Some(scap) && policy.write_cap() is .Some(wcap) &&
+         q.cache_dir == k2_cache_dir(inv.db) {
+         let fallback_held: Option<blood_core.ContentDigest> =
+-            if !was_cold { staged_fallback_digest(inv.db, pre_edit_pin, fallback) } else { .None }
++            if restage { staged_only_digest(inv.db, pre_edit_pin) }
++            else if !was_cold { staged_fallback_digest(inv.db, pre_edit_pin, fallback) } else { .None }
+         let fallback_staged = fallback_held is .Some
+         if (was_cold || fallback_staged) &&
+             qv2_root_matches_recorded(mut disk, inv.db, inv.branch, root) &&
+@@ -2281,6 +2288,9 @@
+                 let (pub_err, _) = admit_commit_staged_checkout(scap, inv.db, mut owner, pin, staged_digest, q.upstream, q.sync, mut prof, mut phase)
+                 if owner.owner() != pre_edit_pin.fence { reloaded_prior = .None }
+                 if pub_err is .None {
++                    if restage && sites.reuse is .Some((cat_key, _)) {
++                        staged_overlay = .Some(CatalogImage { key: cat_key })
++                    }
+                     let staged_decls: Vec<V2Decl> = if staged_overlay is .Some { [] } else { decls.clone() }
+                     let _ = admit_publish_staged(
+                         wcap, mut disk, inv.db, inv.branch, root, q.cache_dir,

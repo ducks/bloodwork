@@ -1,0 +1,18 @@
+--- a/compiler/query/wave/engine.blood
++++ b/compiler/query/wave/engine.blood
+@@ -786,6 +786,15 @@
+             .None => ()
+         }
+     }
++    // A staged advance can leave a selected seal one generation behind without
++    // a workspace seal. Require exact coverage, including the cohort roster.
++    if at_owner && request.borrow_dir is .None && opened is .Some(old) &&
++        publication is .WhenClean && old.pin.fence.generation.value < before.generation.value {
++        if open_ancestor_cache(mut owner, before, request, old, false) is .Some(saved) {
++            saved.opened = opened
++            return .Some(move saved)
++        }
++    }
+     if opened is .Some(prior) && request.borrow_dir is .Some(ws_dir) {
+         // An older ancestor has a non-empty delta, so `.WhenClean` cross-root reuse is allowed
+         // only at `parent` when `ws_dir` holds a clean workspace seal certifying `parent`.
