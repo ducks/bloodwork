@@ -148,3 +148,5 @@ keeping all 96 arithmetic assertions and their expected values fixed.
 [ANCESTOR.md](ANCESTOR.md) traces why restaging increases first-failure checks and tests reuse of the previous test cache.
 
 [REUSE.md](REUSE.md) tests exact-coverage reuse against invalid cache inputs and compares four development builds.
+
+[PREPUB.md](PREPUB.md) specifies the clean replication, mirrored blocks and adapted Soft Serve transfer test.
