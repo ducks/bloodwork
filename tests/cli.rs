@@ -205,6 +205,24 @@ fn fanout_requires_a_fixed_grouped_workload() {
 
 #[test]
 fn go_worker_failures_are_retained() {
+    check_worker_failures(
+        "go",
+        "go",
+        r#"#!/bin/sh
+if [ "$1" = version ]; then echo "go version test"; exit 0; fi
+while [ "$#" -gt 0 ] && [ "$1" != -o ]; do shift; done
+printf '%s\n' '#!/bin/sh' 'echo malformed' > "$2"
+chmod +x "$2"
+"#,
+    );
+}
+
+#[test]
+fn python_worker_failures_are_retained() {
+    check_worker_failures("python", "python3", "#!/bin/sh\necho malformed\n");
+}
+
+fn check_worker_failures(lang: &str, tool: &str, script: &str) {
     use std::os::unix::fs::PermissionsExt;
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
@@ -216,7 +234,7 @@ fn go_worker_failures_are_retained() {
                 "run",
                 "icecream",
                 "--language",
-                "go",
+                lang,
                 "--output",
             ])
             .arg(root)
@@ -227,7 +245,7 @@ fn go_worker_failures_are_retained() {
         let id = answer["id"].as_str().unwrap();
         cli(&["results", "verify", id], root, 0);
         let dir = root.join(id);
-        assert!(!dir.join("result-0-go.json").exists());
+        assert!(!dir.join(format!("result-0-{lang}.json")).exists());
         std::fs::read_to_string(dir.join("measurements.jsonl"))
             .unwrap()
             .lines()
@@ -235,45 +253,36 @@ fn go_worker_failures_are_retained() {
             .collect::<Vec<_>>()
     };
     let blocked = run(root.as_os_str());
-    assert_eq!(blocked[0]["name"], "go-build");
     assert_eq!(blocked[0]["status"], "blocked");
 
-    // Simulate a successful build whose executable returns malformed JSON.
-    let go = root.join("go");
-    std::fs::write(
-        &go,
-        r#"#!/bin/sh
-if [ "$1" = version ]; then echo "go version test"; exit 0; fi
-while [ "$#" -gt 0 ] && [ "$1" != -o ]; do shift; done
-printf '%s\n' '#!/bin/sh' 'echo malformed' > "$2"
-chmod +x "$2"
-"#,
-    )
-    .unwrap();
-    std::fs::set_permissions(go, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let fake = root.join(tool);
+    std::fs::write(&fake, script).unwrap();
+    std::fs::set_permissions(fake, std::fs::Permissions::from_mode(0o755)).unwrap();
     let path = std::env::join_paths(
         std::iter::once(root.to_path_buf())
             .chain(std::env::split_paths(&std::env::var_os("PATH").unwrap())),
     )
     .unwrap();
     let rows = run(&path);
-    assert_eq!(rows[0]["status"], "passed");
-    assert_eq!(rows[1]["stdout"], "malformed\n");
-    assert_eq!(rows[1]["status"], "failed");
-    assert_eq!(rows[1]["validated"], false);
+    let worker = rows.last().unwrap();
+    assert_eq!(worker["stdout"], "malformed\n");
+    assert_eq!(worker["status"], "failed");
+    assert_eq!(worker["validated"], false);
 }
 
 #[test]
-fn go_is_scoped_to_soft_serve() {
-    let output = tempfile::tempdir().unwrap();
-    cli(
-        &["bench", "run", "--suite", "compilation", "--language", "go"],
-        output.path(),
-        2,
-    );
-    cli(
-        &["study", "plan", "BW-002", "--language", "go"],
-        output.path(),
-        2,
-    );
+fn execution_workers_are_scoped_to_soft_serve() {
+    for lang in ["go", "python"] {
+        let output = tempfile::tempdir().unwrap();
+        cli(
+            &["bench", "run", "--suite", "compilation", "--language", lang],
+            output.path(),
+            2,
+        );
+        cli(
+            &["study", "plan", "BW-002", "--language", lang],
+            output.path(),
+            2,
+        );
+    }
 }

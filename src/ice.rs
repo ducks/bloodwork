@@ -283,15 +283,38 @@ pub fn generate(mut seed: u64, n: usize, drones: u64, failures: bool) -> Scenari
         events,
     }
 }
-pub const LANGUAGES: [&str; 3] = ["rust", "blood", "go"];
+pub const LANGUAGES: [&str; 4] = ["rust", "blood", "go", "python"];
 
-pub fn compile<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, PathBuf>> {
+pub enum Worker {
+    Native(PathBuf),
+    Python,
+}
+impl Worker {
+    pub fn command(&self) -> Result<Vec<&str>> {
+        Ok(match self {
+            Worker::Native(bin) => vec![bin.to_str().context("executable path")?],
+            Worker::Python => vec![
+                "python3",
+                "-I",
+                "-B",
+                "-S",
+                "workloads/icecream/python/worker.py",
+            ],
+        })
+    }
+}
+
+pub fn prepare<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, Worker>> {
     let mut bins = BTreeMap::new();
     for &lang in langs {
         let p = r.tmp.path().join(format!("soft-{lang}"));
         let path = p.to_str().context("worker path")?;
         let args = match lang {
             "rust" => continue,
+            "python" => {
+                bins.insert(lang, Worker::Python);
+                continue;
+            }
             "blood" => vec!["blood", "build", "--release", "-o", path],
             "go" => vec![
                 "go",
@@ -312,7 +335,7 @@ pub fn compile<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, P
         )?;
         check(&mut row, p.is_file());
         if row["validated"] == true {
-            bins.insert(lang, p);
+            bins.insert(lang, Worker::Native(p));
         }
         r.push(row);
     }
@@ -321,23 +344,19 @@ pub fn compile<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, P
 fn execute_worker(
     r: &Run,
     lang: &str,
-    bin: &Path,
+    bin: &Worker,
     input: &Path,
     s: &Scenario,
 ) -> Result<(V, Option<V>)> {
+    let mut args = bin.command()?;
+    args.push(input.to_str().context("input path")?);
     let mut row = r.exec(
         &format!("{lang}-{}", s.name),
         Path::new("."),
-        &[
-            bin.to_str().context("executable path")?,
-            input.to_str().context("input path")?,
-        ],
+        &args,
         &r.tmp.path().join("runtime"),
     )?;
-    row["argv"] = json!([
-        format!("soft-{lang}"),
-        input.file_name().and_then(|n| n.to_str())
-    ]);
+    row["argv"][args.len() - 1] = json!(input.file_name().and_then(|n| n.to_str()));
     row["input_sha256"] = json!(hash(fs::read(input)?));
     let result = serde_json::from_value::<History>(parsed(&row))
         .map_err(anyhow::Error::from)
@@ -359,7 +378,7 @@ fn execute_worker(
 fn minimize(
     r: &mut Run,
     lang: &str,
-    bin: &Path,
+    bin: &Worker,
     s: &Scenario,
     i: usize,
     detail: &str,
@@ -398,10 +417,10 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
     let compare = a.word(1) == "compare";
     let langs = match (compare, a.language.as_deref()) {
         (false, lang) => vec![lang.unwrap_or("rust")],
-        (true, Some(lang @ ("go" | "blood"))) => vec!["rust", lang],
+        (true, Some(lang)) if lang != "rust" => vec!["rust", lang],
         (true, _) => LANGUAGES.to_vec(),
     };
-    let bins = compile(r, &langs)?;
+    let bins = prepare(r, &langs)?;
     let mut scenarios = if let Some(path) = &a.scenario {
         vec![path.clone()]
     } else {

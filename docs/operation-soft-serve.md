@@ -4,32 +4,34 @@ The CLI validates each scenario against workloads/icecream/SPEC.md.
 Rust uses a heap and an ordered set. Blood scans its calendar and
 acceptance vector. Go uses a heap ordered by time, priority and
 insertion index, then scans orders in acceptance order for dispatch.
-Each worker computes its own ranks and records ignored events.
+Python uses separate heaps for events and waiting orders, retaining
+the original acceptance position on retries. Each worker computes its own ranks and records ignored events.
 
 The independent observer in src/ice/replay.rs scans outstanding
 obligations, reconstructs generation, ownership and terminal state,
 checks the next permitted record and verifies conservation and ranks.
-It computes the public metrics for all three engines. Comparing them
+It computes the public metrics for all four engines. Comparing them
 cannot detect shared observer errors.
 
-## Running the Go worker
+## Running the workers
 
 Enter `nix develop` and run `make test-go`. The locked shell provides
 Go 1.27.5 on x86_64 Linux. The module uses the standard library only.
-The internal executable reads one validated scenario file, writes one
+The locked shell also provides Python 3.14.11. Run `make test-python`
+for the standard-library Python scheduler. Each internal worker reads one validated scenario file, writes one
 History to stdout and sends diagnostics to stderr.
 
 ```sh
 target/debug/bloodwork workloads run icecream --language go --trace
-make compare FLAGS="--language go --generate 100 --seed 42"
+make compare FLAGS="--language python --generate 100 --seed 42"
 make compare FLAGS="--generate 100 --seed 42"
 ```
 
-Run `make build` first for direct CLI use. The first comparison pairs Go
-with Rust. The second requires Rust, Blood and Go. Select
+Run `make build` first for direct CLI use. The first comparison pairs Python
+with Rust. The second requires Rust, Blood, Go and Python. Select
 `--language blood` for the original Rust and Blood pair. Each comparison repeats
-each worker and checks all normalized outputs. A missing compiler leaves
-a blocked build and fails the comparison. The bundle retains process
+each worker and checks all normalized outputs. A missing tool leaves
+a blocked observation and fails the comparison. The bundle retains process
 streams in measurements.jsonl and validated results in
 `result-<index>-<language>.json`. A reproducible semantic mismatch can
 produce `reduced-<index>-<language>.json` for the affected worker.

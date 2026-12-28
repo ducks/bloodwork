@@ -79,7 +79,7 @@ fn runtime(
     r: &mut Run,
     cases: &V,
     langs: &[&str],
-    bins: &BTreeMap<&str, PathBuf>,
+    bins: &BTreeMap<&str, ice::Worker>,
 ) -> Result<()> {
     for c in cases.as_array().context("execution.cases")? {
         let name = c[0].as_str().context("name")?;
@@ -108,7 +108,7 @@ fn runtime(
             let mut args = if lang == "rust" {
                 vec![rust.to_str().unwrap(), "worker"]
             } else if let Some(b) = bins.get(lang) {
-                vec![b.to_str().unwrap()]
+                b.command()?
             } else {
                 continue;
             };
@@ -119,7 +119,11 @@ fn runtime(
                 &args,
                 &r.tmp.path().join("exec"),
             )?;
-            row["argv"] = json!([lang, format!("{name}.json")]);
+            if lang == "python" {
+                row["argv"][args.len() - 1] = json!(format!("{name}.json"));
+            } else {
+                row["argv"] = json!([lang, format!("{name}.json")]);
+            }
             row["input_sha256"] = json!(hash(&bytes));
             let result = serde_json::from_value::<History>(parsed(&row))
                 .map_err(anyhow::Error::from)
@@ -233,7 +237,7 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
         langs.retain(|&lang| lang == l)
     }
     let bins = if enabled("execution") {
-        ice::compile(r, &workers)?
+        ice::prepare(r, &workers)?
     } else {
         BTreeMap::new()
     };

@@ -120,6 +120,7 @@ pub fn doctor(local: bool) -> V {
     let mut tools = json!({});
     for bin in [
         "blood",
+        "python3",
         "cargo",
         "rustc",
         "clang",
@@ -188,7 +189,7 @@ pub fn doctor(local: bool) -> V {
             .find(|p| p.exists())
         }));
         v["blood_path"] = json!(blood);
-        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"go":["go >= 1.23"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
+        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"go":["go >= 1.23"],"python":["python3 >= 3.10"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
     }
     v
 }

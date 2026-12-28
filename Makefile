@@ -10,7 +10,7 @@ export BLOOD_TOOLCHAIN_AUTO := 0
 export BLOOD_CALLS := off
 BW = cargo run --quiet --locked --offline --
 OPT = cargo run --release --quiet --locked --offline --
-.PHONY: help doctor setup build release test test-rust test-blood test-go check fmt fmt-check lint clean experiments experiment icecream compare verify bench bench-smoke report eval-dry-run ci docker-build docker-test dist schemas
+.PHONY: help doctor setup build release test test-rust test-blood test-go test-python check fmt fmt-check lint clean experiments experiment icecream compare verify bench bench-smoke report eval-dry-run ci docker-build docker-test dist schemas
 help: ## Show targets. Use FLAGS for additional CLI options
 	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "%-18s %s\n",$$1,$$2}' Makefile
 	@echo "BW-002 targets: $(addprefix pressure-,$(PRESSURE_CASES))"
@@ -28,7 +28,9 @@ test-blood: experiments ## Run all Blood probes and scheduler tests
 	@cache=$$(mktemp -d) && trap 'rm -rf "$$cache"' EXIT && cd workloads/icecream/blood && BLOOD_CACHE_DIR="$$cache" blood test
 test-go: ## Run offline Go scheduler tests
 	cd workloads/icecream/go && GOTOOLCHAIN=local GOPROXY=off GOWORK=off CGO_ENABLED=0 go test ./...
-test: test-rust test-blood test-go ## Run language tests
+test-python: ## Run Python scheduler tests
+	python3 -B -m unittest discover -s workloads/icecream/python
+test: test-rust test-blood test-go test-python ## Run language tests
 check: ## Type check Rust
 	cargo check --workspace --locked --offline
 fmt: ## Format Rust and Go

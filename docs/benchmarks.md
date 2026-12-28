@@ -43,14 +43,19 @@ the standard Go runtime and default internal linking on Linux. Blood
 uses its release compiler. Rust runs the current CLI as a subprocess,
 so use the release harness for measurements.
 
+The Python worker uses the locked interpreter with `-I -B -S`, no
+external packages and no build or linking step. Each new process pays
+for interpreter startup, imports and script compilation. Bytecode writes
+are disabled. Python is available only in the execution suite.
+
 Measurements use Instant around process creation through observed exit,
 including launch, parsing, simulation, serialization and file output.
 Polling at 500 microseconds limits resolution. Replay happens outside
 that interval. The abstract Rust BFS uses an in-process timer. Execution
-order rotates one place left per iteration through Rust, Blood and Go.
+order rotates one place left per iteration through Rust, Blood, Go and Python.
 Even seeds start with Rust and odd seeds with Blood. Compilation suites
 retain their two-language alternating order. The new execution order and
-worker set make earlier two-worker benchmark timings incompatible.
+worker set make earlier two- and three-worker benchmark timings incompatible.
 Setup builds are recorded separately and excluded from summaries. Failed, unvalidated and warmup
 observations remain in JSONL and are excluded from timing summaries.
 Only compare validated samples solving equivalent tasks. Report missing
