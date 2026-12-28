@@ -283,22 +283,50 @@ pub fn generate(mut seed: u64, n: usize, drones: u64, failures: bool) -> Scenari
         events,
     }
 }
-pub fn compile(r: &mut Run) -> Result<Option<PathBuf>> {
-    let p = r.tmp.path().join("soft");
-    let mut row = r.exec(
-        "blood-build",
-        Path::new("workloads/icecream/blood"),
-        &["blood", "build", "--release", "-o", p.to_str().unwrap()],
-        &r.tmp.path().join("compiler"),
-    )?;
-    check(&mut row, p.is_file());
-    let ok = row["status"] == "passed";
-    r.push(row);
-    Ok(ok.then_some(p))
+pub const LANGUAGES: [&str; 3] = ["rust", "blood", "go"];
+
+pub fn compile<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, PathBuf>> {
+    let mut bins = BTreeMap::new();
+    for &lang in langs {
+        let p = r.tmp.path().join(format!("soft-{lang}"));
+        let path = p.to_str().context("worker path")?;
+        let args = match lang {
+            "rust" => continue,
+            "blood" => vec!["blood", "build", "--release", "-o", path],
+            "go" => vec![
+                "go",
+                "build",
+                "-trimpath",
+                "-buildvcs=false",
+                "-o",
+                path,
+                ".",
+            ],
+            _ => bail!("unsupported worker {lang}"),
+        };
+        let mut row = r.exec(
+            &format!("{lang}-build"),
+            &Path::new("workloads/icecream").join(lang),
+            &args,
+            &r.tmp.path().join("compiler"),
+        )?;
+        check(&mut row, p.is_file());
+        if row["validated"] == true {
+            bins.insert(lang, p);
+        }
+        r.push(row);
+    }
+    Ok(bins)
 }
-fn execute_blood(r: &Run, bin: &Path, input: &Path, s: &Scenario) -> Result<(V, Option<V>)> {
+fn execute_worker(
+    r: &Run,
+    lang: &str,
+    bin: &Path,
+    input: &Path,
+    s: &Scenario,
+) -> Result<(V, Option<V>)> {
     let mut row = r.exec(
-        &format!("blood-{}", s.name),
+        &format!("{lang}-{}", s.name),
         Path::new("."),
         &[
             bin.to_str().context("executable path")?,
@@ -306,7 +334,10 @@ fn execute_blood(r: &Run, bin: &Path, input: &Path, s: &Scenario) -> Result<(V, 
         ],
         &r.tmp.path().join("runtime"),
     )?;
-    row["argv"] = json!(["soft", input.file_name().and_then(|n| n.to_str())]);
+    row["argv"] = json!([
+        format!("soft-{lang}"),
+        input.file_name().and_then(|n| n.to_str())
+    ]);
     row["input_sha256"] = json!(hash(fs::read(input)?));
     let result = serde_json::from_value::<History>(parsed(&row))
         .map_err(anyhow::Error::from)
@@ -325,7 +356,14 @@ fn execute_blood(r: &Run, bin: &Path, input: &Path, s: &Scenario) -> Result<(V, 
 
 // Only reduce reproducible semantic errors from successful processes.
 // A crash, malformed JSON or different invariant failure is a different bug.
-fn minimize(r: &mut Run, bin: &Path, s: &Scenario, i: usize, detail: &str) -> Result<()> {
+fn minimize(
+    r: &mut Run,
+    lang: &str,
+    bin: &Path,
+    s: &Scenario,
+    i: usize,
+    detail: &str,
+) -> Result<()> {
     let class = |msg: &str| {
         msg.split_whitespace()
             .filter(|word| word.parse::<usize>().is_err())
@@ -339,13 +377,13 @@ fn minimize(r: &mut Run, bin: &Path, s: &Scenario, i: usize, detail: &str) -> Re
         let mut candidate = best.clone();
         candidate.events.remove(index);
         write(&file, &json!(candidate))?;
-        let (mut row, _) = execute_blood(r, bin, &file, &candidate)?;
+        let (mut row, _) = execute_worker(r, lang, bin, &file, &candidate)?;
         let same = row["exit"] == 0
             && serde_json::from_value::<History>(parsed(&row)).is_ok()
             && row["data"]
                 .as_str()
                 .is_some_and(|d| class(d) == class(detail));
-        row["name"] = json!("reduction");
+        row["name"] = json!(format!("{lang}-reduction"));
         row["removed_index"] = json!(index);
         row["same_failure"] = json!(same);
         r.push(row);
@@ -353,13 +391,17 @@ fn minimize(r: &mut Run, bin: &Path, s: &Scenario, i: usize, detail: &str) -> Re
             best = candidate
         }
     }
-    write(r.dir.join(format!("reduced-{i}.json")), &json!(best))
+    write(r.dir.join(format!("reduced-{i}-{lang}.json")), &json!(best))
 }
 pub fn run(a: &Args, r: &mut Run) -> Result<()> {
     ensure!(a.word(2) == "icecream", "expected icecream");
     let compare = a.word(1) == "compare";
-    let blood = compare || a.language.as_deref() == Some("blood");
-    let exe = if blood { compile(r)? } else { None };
+    let langs = match (compare, a.language.as_deref()) {
+        (false, lang) => vec![lang.unwrap_or("rust")],
+        (true, Some(lang @ ("go" | "blood"))) => vec!["rust", lang],
+        (true, _) => LANGUAGES.to_vec(),
+    };
+    let bins = compile(r, &langs)?;
     let mut scenarios = if let Some(path) = &a.scenario {
         vec![path.clone()]
     } else {
@@ -389,7 +431,7 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
         fs::write(&input, &bytes)?;
         let label = &s.name;
         let mut outputs = vec![];
-        if compare || !blood {
+        if langs.contains(&"rust") {
             let h = schedule(&s);
             let v = validate(&s, &h);
             let ok = v.is_ok() && h == schedule(&s);
@@ -406,8 +448,8 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
                 outputs.push(v)
             }
         }
-        if let Some(bin) = &exe {
-            let (row, output) = execute_blood(r, bin, &input, &s)?;
+        for (&lang, bin) in &bins {
+            let (row, output) = execute_worker(r, lang, bin, &input, &s)?;
             let semantic = row["exit"] == 0
                 && output.is_none()
                 && serde_json::from_value::<History>(parsed(&row)).is_ok();
@@ -416,22 +458,22 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
             if let Some(value) = output {
                 let mut stable = true;
                 if compare {
-                    let (mut repeat, replayed) = execute_blood(r, bin, &input, &s)?;
-                    repeat["name"] = json!(format!("repeat-{label}"));
+                    let (mut repeat, replayed) = execute_worker(r, lang, bin, &input, &s)?;
+                    repeat["name"] = json!(format!("repeat-{lang}-{label}"));
                     stable = replayed.as_ref() == Some(&value);
                     check(&mut repeat, stable);
                     r.push(repeat);
                 }
-                write(r.dir.join(format!("result-{i}-blood.json")), &value)?;
+                write(r.dir.join(format!("result-{i}-{lang}.json")), &value)?;
                 if stable {
                     outputs.push(value)
                 }
             } else if compare && semantic {
-                minimize(r, bin, &s, i, &detail)?
+                minimize(r, lang, bin, &s, i, &detail)?
             }
         }
         if compare {
-            if outputs.len() == 2 && outputs[0] == outputs[1] {
+            if outputs.len() == langs.len() && outputs.windows(2).all(|w| w[0] == w[1]) {
                 matched += 1
             } else {
                 r.note(
@@ -450,6 +492,7 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
         }
     }
     if compare {
+        r.answer["languages"] = json!(langs);
         r.answer["matched"] = json!(matched);
         r.answer["total"] = json!(scenarios.len())
     }

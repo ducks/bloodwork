@@ -1,7 +1,7 @@
 # Architecture
 
 One Cargo workspace package keeps the command surface and lab helpers
-together. The two schedulers share a protocol and no scheduling code.
+together. The three schedulers share a protocol and no scheduling code.
 
 | Component | Responsibility |
 |---|---|
@@ -11,7 +11,8 @@ together. The two schedulers share a protocol and no scheduling code.
 | src/ice.rs | Rust calendar, generated inputs and differential execution |
 | src/ice/replay.rs | Independent history validation and metrics |
 | src/ice/model.rs | Abstract state-space exploration |
-| workloads/icecream/blood | Native JSON worker |
+| workloads/icecream/blood | Native Blood JSON worker |
+| workloads/icecream/go | Native Go JSON worker |
 | src/bench.rs | Suite selection and statistics |
 | src/eval.rs | Simulated evaluator and public workspace |
 

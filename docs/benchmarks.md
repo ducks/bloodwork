@@ -30,14 +30,28 @@ package sources and OS page cache persist. Nothing drops system caches.
 For execution, tuple columns in suites.json mean label, order count,
 drone count and failure injection. Queue cases specialize Soft Serve
 with simultaneous unit-duration orders. Rust uses a heap, Blood performs
-linear scans. Algorithms matter independently of language choice.
+linear scans. Go uses a heap for events and scans accepted orders
+for dispatch. Algorithms matter independently of language choice.
+
+Go participates only in the execution suite. Use
+`make bench FLAGS="--suite execution --language go"` to isolate it.
+The harness runs `go build -trimpath -buildvcs=false` once with
+CGO_ENABLED=0, GOTOOLCHAIN=local, GOPROXY=off, GOWORK=off and a fresh
+GOCACHE under the run directory for temporary files. It disables
+per-user Go settings and clears GOFLAGS. The pure Go executable uses
+the standard Go runtime and default internal linking on Linux. Blood
+uses its release compiler. Rust runs the current CLI as a subprocess,
+so use the release harness for measurements.
 
 Measurements use Instant around process creation through observed exit,
 including launch, parsing, simulation, serialization and file output.
 Polling at 500 microseconds limits resolution. Replay happens outside
 that interval. The abstract Rust BFS uses an in-process timer. Execution
-order alternates each iteration starting with Rust for even seeds.
-A setup compilation is logged separately. Failed, unvalidated and warmup
+order rotates one place left per iteration through Rust, Blood and Go.
+Even seeds start with Rust and odd seeds with Blood. Compilation suites
+retain their two-language alternating order. The new execution order and
+worker set make earlier two-worker benchmark timings incompatible.
+Setup builds are recorded separately and excluded from summaries. Failed, unvalidated and warmup
 observations remain in JSONL and are excluded from timing summaries.
 Only compare validated samples solving equivalent tasks. Report missing
 languages and sample counts.

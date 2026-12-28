@@ -29,7 +29,7 @@ make verify
 make compare FLAGS="--generate 100 --seed 42"
 ```
 
-The shell provides Blood, its standard store, verify, Rust, Clang, LLD,
+The shell provides Blood, its standard store, verify, Rust, Go, Clang, LLD,
 Wasmtime and test tools. Provisioning needs network access. Make targets
 then use locked, offline Cargo. The CLI runs from this checkout or its
 subdirectories. For just the packaged CLI try `nix run . -- --help`.
@@ -37,7 +37,8 @@ subdirectories. For just the packaged CLI try `nix run . -- --help`.
 
 For ordinary glibc x86_64 Linux, use Rust 1.100.1 with rustfmt and Clippy,
 GNU Make, Clang 16+, LLD including wasm-ld, binutils, curl, tar, xz, gzip,
-sha256sum and Git. Run `make setup` to provision .tools. Make adds it
+sha256sum and Git. Install Go 1.23+ for three-way comparisons and CI.
+Run `make setup` to provision .tools. Make adds it
 to PATH. Use `export PATH="$PWD/.tools:$PATH"` for direct CLI use.
 Full CI also needs ShellCheck and Python with jsonschema. See docs/nixos.md
 for the patched compiler and docs/compatibility.md for CPU requirements.
@@ -48,8 +49,9 @@ bloodwork experiments show 002
 bloodwork workloads run icecream --language blood --trace \
   --scenario workloads/icecream/scenarios/017-simultaneous-failure-and-completion.json
 bloodwork workloads run icecream --language rust
+bloodwork workloads run icecream --language go --trace
 bloodwork workloads compare icecream
-make test-rust
+make test-rust test-go
 make experiments
 make eval-dry-run
 ```
@@ -58,10 +60,13 @@ make eval-dry-run
 
 Operation Soft Serve is a discrete-event simulator. Failure and completion
 can arrive together. A retry can finish while the timer from its previous
-attempt is still armed. Two independent schedulers emit histories, and a
-separate observer checks every dispatch, timer, completion and percentile.
+attempt is still armed. Rust, Blood and Go each emit a history. A separate
+observer checks every dispatch, timer, completion and percentile.
 A zero-length queue can mean that every order is still in flight. Try
-scenario 026. Read workloads/icecream/SPEC.md before changing the policy.
+scenario 026. The default comparison requires all three workers.
+Use `--language go` or `--language blood` on the compare command to
+pair the selected worker with Rust. See [the worker guide](docs/operation-soft-serve.md).
+Read workloads/icecream/SPEC.md before changing the policy.
 
 ## Experiments
 

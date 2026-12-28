@@ -81,6 +81,14 @@ pub fn manifest(p: &Path) -> Result<V> {
 }
 fn command(bin: &str) -> Command {
     let mut c = Command::new(bin);
+    if bin == "go" {
+        c.env("GOTOOLCHAIN", "local")
+            .env("GOPROXY", "off")
+            .env("GOWORK", "off")
+            .env("GOENV", "off")
+            .env("GOFLAGS", "")
+            .env("CGO_ENABLED", "0");
+    }
     c.env("BLOOD_TOOLCHAIN", "local")
         .env("BLOOD_TOOLCHAIN_AUTO", "0")
         .env("BLOOD_CALLS", "off")
@@ -126,6 +134,7 @@ pub fn doctor(local: bool) -> V {
     ] {
         tools[bin] = json!(probe(&format!("{bin} --version")))
     }
+    tools["go"] = json!(probe("go version"));
     let physical = command("lscpu")
         .arg("-p=CORE,SOCKET")
         .output()
@@ -179,7 +188,7 @@ pub fn doctor(local: bool) -> V {
             .find(|p| p.exists())
         }));
         v["blood_path"] = json!(blood);
-        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
+        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"go":["go >= 1.23"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
     }
     v
 }
@@ -320,6 +329,9 @@ impl Run {
             .env("BLOOD_CACHE_DIR", cache)
             .env("CARGO_TARGET_DIR", cache.join("target"))
             .process_group(0);
+        if args[0] == "go" {
+            c.env("GOCACHE", cache.join("go"));
+        }
         if self.trial.as_ref().is_some_and(|t| t.0 == "BW-002") {
             for key in [
                 "RUSTC_WRAPPER",

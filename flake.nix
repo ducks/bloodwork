@@ -55,6 +55,7 @@
               a.blood
               rustc
               cargo
+              go
               rustfmt
               clippy
               clang

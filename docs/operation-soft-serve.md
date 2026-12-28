@@ -1,15 +1,39 @@
 # Reading a delivery history
 
-Start with workloads/icecream/SPEC.md. The public CLI validates the JSON
-before either engine. The Rust candidate uses a heap and ordered set.
-The Blood candidate scans its calendar and acceptance vector. Both
-publish the processed event stream, including ignored events. A third
-implementation in src/ice/replay.rs scans outstanding obligations,
-reconstructs generation, ownership and terminal state, checks the next
-permitted record and verifies conservation. It computes the public metrics
-for both engines and independently checks both sets of candidate ranks. They
-cannot detect shared bugs in the observer. The Blood executable is an
-internal worker expecting validated input.
+The CLI validates each scenario against workloads/icecream/SPEC.md.
+Rust uses a heap and an ordered set. Blood scans its calendar and
+acceptance vector. Go uses a heap ordered by time, priority and
+insertion index, then scans orders in acceptance order for dispatch.
+Each worker computes its own ranks and records ignored events.
+
+The independent observer in src/ice/replay.rs scans outstanding
+obligations, reconstructs generation, ownership and terminal state,
+checks the next permitted record and verifies conservation and ranks.
+It computes the public metrics for all three engines. Comparing them
+cannot detect shared observer errors.
+
+## Running the Go worker
+
+Enter `nix develop` and run `make test-go`. The locked shell provides
+Go 1.27.5 on x86_64 Linux. The module uses the standard library only.
+The internal executable reads one validated scenario file, writes one
+History to stdout and sends diagnostics to stderr.
+
+```sh
+target/debug/bloodwork workloads run icecream --language go --trace
+make compare FLAGS="--language go --generate 100 --seed 42"
+make compare FLAGS="--generate 100 --seed 42"
+```
+
+Run `make build` first for direct CLI use. The first comparison pairs Go
+with Rust. The second requires Rust, Blood and Go. Select
+`--language blood` for the original Rust and Blood pair. Each comparison repeats
+each worker and checks all normalized outputs. A missing compiler leaves
+a blocked build and fails the comparison. The bundle retains process
+streams in measurements.jsonl and validated results in
+`result-<index>-<language>.json`. A reproducible semantic mismatch can
+produce `reduced-<index>-<language>.json` for the affected worker.
+Use `bloodwork results verify ID` to audit the bundle.
 
 ## Test the intuition
 
