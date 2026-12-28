@@ -5,35 +5,39 @@ Rust uses a heap and an ordered set. Blood scans its calendar and
 acceptance vector. Go uses a heap ordered by time, priority and
 insertion index, then scans orders in acceptance order for dispatch.
 Python uses separate heaps for events and waiting orders, retaining
-the original acceptance position on retries. Each worker computes its own ranks and records ignored events.
+the original acceptance position on retries. Zig stores events in a
+priority queue and waiting positions in a 2,000-bit set. The first set
+bit identifies the earliest waiting order. Each worker computes its
+own ranks and records ignored events.
 
 The independent observer in src/ice/replay.rs scans outstanding
 obligations, reconstructs generation, ownership and terminal state,
 checks the next permitted record and verifies conservation and ranks.
-It computes the public metrics for all four engines. Comparing them
+It computes the public metrics for all five engines. Comparing them
 cannot detect shared observer errors.
 
 ## Running the workers
 
-Enter `nix develop` and run `make test-go`. The locked shell provides
-Go 1.27.5 on x86_64 Linux. The module uses the standard library only.
-The locked shell also provides Python 3.14.11. Run `make test-python`
-for the standard-library Python scheduler. Each internal worker reads one validated scenario file, writes one
-History to stdout and sends diagnostics to stderr.
+The locked shell provides Go 1.27.5, Python 3.14.11 and Zig 0.17.1
+on x86_64 Linux. These three workers use only their standard libraries.
+Each worker reads one validated scenario file, writes one History to
+stdout and sends diagnostics to stderr.
 
 ```sh
-target/debug/bloodwork workloads run icecream --language go --trace
+nix develop
+make build
+make test-go test-python test-zig
+target/debug/bloodwork workloads run icecream --language zig --trace
 make compare FLAGS="--language python --generate 100 --seed 42"
 make compare FLAGS="--generate 100 --seed 42"
 ```
 
-Run `make build` first for direct CLI use. The first comparison pairs Python
-with Rust. The second requires Rust, Blood, Go and Python. Select
-`--language blood` for the original Rust and Blood pair. Each comparison repeats
-each worker and checks all normalized outputs. A missing tool leaves
-a blocked observation and fails the comparison. The bundle retains process
-streams in measurements.jsonl and validated results in
-`result-<index>-<language>.json`. A reproducible semantic mismatch can
+The first comparison pairs Python with Rust. Substitute `go`, `zig` or
+`blood` to select another pair. The second requires all five workers.
+Each comparison repeats each worker and checks all normalized outputs.
+A missing tool leaves a blocked observation and fails the comparison.
+The bundle retains process streams in measurements.jsonl and validated
+results in `result-<index>-<language>.json`. A reproducible semantic mismatch can
 produce `reduced-<index>-<language>.json` for the affected worker.
 Use `bloodwork results verify ID` to audit the bundle.
 

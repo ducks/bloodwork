@@ -40,7 +40,7 @@ struct Args {
     output: PathBuf,
     #[arg(long)]
     scenario: Option<PathBuf>,
-    #[arg(long,value_parser=["rust","blood","go","python"])]
+    #[arg(long,value_parser=["rust","blood","go","python","zig"])]
     language: Option<String>,
     #[arg(long)]
     suite: Option<String>,

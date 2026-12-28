@@ -56,6 +56,7 @@
               rustc
               cargo
               go
+              zig
               rustfmt
               clippy
               clang

@@ -1,7 +1,7 @@
 # Architecture
 
 One Cargo workspace package keeps the command surface and lab helpers
-together. The four schedulers share a protocol and no scheduling code.
+together. The five schedulers share a protocol and no scheduling code.
 
 | Component | Responsibility |
 |---|---|
@@ -14,6 +14,7 @@ together. The four schedulers share a protocol and no scheduling code.
 | workloads/icecream/blood | Native Blood JSON worker |
 | workloads/icecream/go | Native Go JSON worker |
 | workloads/icecream/python | Interpreted Python JSON worker |
+| workloads/icecream/zig | Native Zig JSON worker |
 | src/bench.rs | Suite selection and statistics |
 | src/eval.rs | Simulated evaluator and public workspace |
 

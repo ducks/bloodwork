@@ -23,8 +23,10 @@ pub fn stats(mut v: Vec<f64>) -> V {
 pub fn summary(rows: &[V]) -> V {
     let mut groups: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for r in rows {
-        if matches!(r["name"].as_str(), Some("blood-build" | "go-build"))
-            || r["status"] != "passed"
+        if matches!(
+            r["name"].as_str(),
+            Some("blood-build" | "go-build" | "zig-build")
+        ) || r["status"] != "passed"
             || r["validated"] != true
             || r["warmup"] == true
         {

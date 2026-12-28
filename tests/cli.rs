@@ -222,6 +222,24 @@ fn python_worker_failures_are_retained() {
     check_worker_failures("python", "python3", "#!/bin/sh\necho malformed\n");
 }
 
+#[test]
+fn zig_worker_failures_are_retained() {
+    check_worker_failures(
+        "zig",
+        "zig",
+        r#"#!/bin/sh
+if [ "$1" = version ]; then echo 0.17.1; exit 0; fi
+for flag in "$@"; do
+    case "$flag" in
+        -femit-bin=*) path=${flag#*=} ;;
+    esac
+done
+printf '%s\n' '#!/bin/sh' 'echo malformed' > "$path"
+chmod +x "$path"
+"#,
+    );
+}
+
 fn check_worker_failures(lang: &str, tool: &str, script: &str) {
     use std::os::unix::fs::PermissionsExt;
     let temp = tempfile::tempdir().unwrap();
@@ -272,7 +290,7 @@ fn check_worker_failures(lang: &str, tool: &str, script: &str) {
 
 #[test]
 fn execution_workers_are_scoped_to_soft_serve() {
-    for lang in ["go", "python"] {
+    for lang in ["go", "python", "zig"] {
         let output = tempfile::tempdir().unwrap();
         cli(
             &["bench", "run", "--suite", "compilation", "--language", lang],

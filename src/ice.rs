@@ -283,7 +283,7 @@ pub fn generate(mut seed: u64, n: usize, drones: u64, failures: bool) -> Scenari
         events,
     }
 }
-pub const LANGUAGES: [&str; 4] = ["rust", "blood", "go", "python"];
+pub const LANGUAGES: [&str; 5] = ["rust", "blood", "go", "python", "zig"];
 
 pub enum Worker {
     Native(PathBuf),
@@ -309,6 +309,7 @@ pub fn prepare<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, W
     for &lang in langs {
         let p = r.tmp.path().join(format!("soft-{lang}"));
         let path = p.to_str().context("worker path")?;
+        let zig_output;
         let args = match lang {
             "rust" => continue,
             "python" => {
@@ -316,6 +317,17 @@ pub fn prepare<'a>(r: &mut Run, langs: &[&'a str]) -> Result<BTreeMap<&'a str, W
                 continue;
             }
             "blood" => vec!["blood", "build", "--release", "-o", path],
+            "zig" => {
+                zig_output = format!("-femit-bin={path}");
+                vec![
+                    "zig",
+                    "build-exe",
+                    "main.zig",
+                    "-O",
+                    "ReleaseSafe",
+                    &zig_output,
+                ]
+            }
             "go" => vec![
                 "go",
                 "build",

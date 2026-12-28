@@ -48,14 +48,22 @@ external packages and no build or linking step. Each new process pays
 for interpreter startup, imports and script compilation. Bytecode writes
 are disabled. Python is available only in the execution suite.
 
+Zig also participates only in execution. The setup step uses
+`zig build-exe main.zig -O ReleaseSafe` with the default native linker
+and no explicit libc dependency. Zig's global and local caches start
+in separate empty directories for each run. Runtime checks remain on.
+The worker allocates its calendar and trace in a process-lifetime arena.
+
 Measurements use Instant around process creation through observed exit,
 including launch, parsing, simulation, serialization and file output.
 Polling at 500 microseconds limits resolution. Replay happens outside
 that interval. The abstract Rust BFS uses an in-process timer. Execution
-order rotates one place left per iteration through Rust, Blood, Go and Python.
+order rotates one place left per iteration through Rust, Blood, Go,
+Python and Zig.
 Even seeds start with Rust and odd seeds with Blood. Compilation suites
 retain their two-language alternating order. The new execution order and
-worker set make earlier two- and three-worker benchmark timings incompatible.
+worker set make earlier two-, three- and four-worker execution
+timings incompatible.
 Setup builds are recorded separately and excluded from summaries. Failed, unvalidated and warmup
 observations remain in JSONL and are excluded from timing summaries.
 Only compare validated samples solving equivalent tasks. Report missing

@@ -135,6 +135,7 @@ pub fn doctor(local: bool) -> V {
     ] {
         tools[bin] = json!(probe(&format!("{bin} --version")))
     }
+    tools["zig"] = json!(probe("zig version"));
     tools["go"] = json!(probe("go version"));
     let physical = command("lscpu")
         .arg("-p=CORE,SOCKET")
@@ -189,7 +190,7 @@ pub fn doctor(local: bool) -> V {
             .find(|p| p.exists())
         }));
         v["blood_path"] = json!(blood);
-        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"go":["go >= 1.23"],"python":["python3 >= 3.10"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
+        v["requirements"] = json!({"rust":["rustc","cargo"],"experiments":["blood 0.0.23","clang"],"go":["go >= 1.23"],"python":["python3 >= 3.10"],"zig":["zig 0.17.1"],"optional":["wasmtime","wasm-ld","strip","nix"],"provision":"nix develop or make setup"});
     }
     v
 }
@@ -330,6 +331,10 @@ impl Run {
             .env("BLOOD_CACHE_DIR", cache)
             .env("CARGO_TARGET_DIR", cache.join("target"))
             .process_group(0);
+        if args[0] == "zig" {
+            c.env("ZIG_GLOBAL_CACHE_DIR", cache.join("zig-global"))
+                .env("ZIG_LOCAL_CACHE_DIR", cache.join("zig-local"));
+        }
         if args[0] == "go" {
             c.env("GOCACHE", cache.join("go"));
         }
