@@ -202,3 +202,105 @@ fn fanout_requires_a_fixed_grouped_workload() {
         cli(&args, temp.path(), code);
     }
 }
+
+#[test]
+fn go_worker_failures_are_retained() {
+    check_worker_failures(
+        "go",
+        "go",
+        r#"#!/bin/sh
+if [ "$1" = version ]; then echo "go version test"; exit 0; fi
+while [ "$#" -gt 0 ] && [ "$1" != -o ]; do shift; done
+printf '%s\n' '#!/bin/sh' 'echo malformed' > "$2"
+chmod +x "$2"
+"#,
+    );
+}
+
+#[test]
+fn python_worker_failures_are_retained() {
+    check_worker_failures("python", "python3", "#!/bin/sh\necho malformed\n");
+}
+
+#[test]
+fn zig_worker_failures_are_retained() {
+    check_worker_failures(
+        "zig",
+        "zig",
+        r#"#!/bin/sh
+if [ "$1" = version ]; then echo 0.17.1; exit 0; fi
+for flag in "$@"; do
+    case "$flag" in
+        -femit-bin=*) path=${flag#*=} ;;
+    esac
+done
+printf '%s\n' '#!/bin/sh' 'echo malformed' > "$path"
+chmod +x "$path"
+"#,
+    );
+}
+
+fn check_worker_failures(lang: &str, tool: &str, script: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let run = |path: &std::ffi::OsStr| {
+        let out = Command::new(env!("CARGO_BIN_EXE_bloodwork"))
+            .env("PATH", path)
+            .args([
+                "workloads",
+                "run",
+                "icecream",
+                "--language",
+                lang,
+                "--output",
+            ])
+            .arg(root)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+        let id = answer["id"].as_str().unwrap();
+        cli(&["results", "verify", id], root, 0);
+        let dir = root.join(id);
+        assert!(!dir.join(format!("result-0-{lang}.json")).exists());
+        std::fs::read_to_string(dir.join("measurements.jsonl"))
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let blocked = run(root.as_os_str());
+    assert_eq!(blocked[0]["status"], "blocked");
+
+    let fake = root.join(tool);
+    std::fs::write(&fake, script).unwrap();
+    std::fs::set_permissions(fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let path = std::env::join_paths(
+        std::iter::once(root.to_path_buf())
+            .chain(std::env::split_paths(&std::env::var_os("PATH").unwrap())),
+    )
+    .unwrap();
+    let rows = run(&path);
+    let worker = rows.last().unwrap();
+    assert_eq!(worker["stdout"], "malformed\n");
+    assert_eq!(worker["status"], "failed");
+    assert_eq!(worker["validated"], false);
+}
+
+#[test]
+fn execution_workers_are_scoped_to_soft_serve() {
+    for lang in ["go", "python", "zig"] {
+        let output = tempfile::tempdir().unwrap();
+        cli(
+            &["bench", "run", "--suite", "compilation", "--language", lang],
+            output.path(),
+            2,
+        );
+        cli(
+            &["study", "plan", "BW-002", "--language", lang],
+            output.path(),
+            2,
+        );
+    }
+}

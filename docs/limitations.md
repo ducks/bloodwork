@@ -3,11 +3,11 @@
 - Blood is pre-alpha. Compiler source bootstrap, other CPU families,
   NixOS itself, browsers, native parallel task behavior and editor
   interaction were not tested. No production safety claim is warranted.
-- Both front doors share Rust validation. The internal Blood worker
-  expects validated inputs. Candidate order statistics are independent,
+- All schedulers share Rust input validation. The internal Blood, Go, Python and Zig
+  workers expect validated inputs. Candidate order statistics are independent,
   while several other public metrics are derived solely by replay.
   The observer scans outstanding events and may dominate large tests.
-- A semantic Blood failure triggers at most 32 event deletion attempts.
+- A semantic failure in an external worker triggers at most 32 event deletion attempts.
   The reducer matches a short error category. Always inspect the smaller
   example. Crashes and timeouts keep the original case.
 - Execution timings combine startup and work. No separate core timing,

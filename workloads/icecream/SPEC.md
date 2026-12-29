@@ -65,6 +65,6 @@ simulated second through final_ms including stale timers. Fleet utilization
 is active drone-ms divided by drones * final_ms including offline time.
 Undefined ratios are null. No wall time enters these results.
 
-Both candidates also emit wait_ranks and latency_ranks, each either an
+All candidates also emit wait_ranks and latency_ranks, each either an
 empty array or the three values for 50, 95 and 99 percent. Replay checks
 both arrays before normalizing empty samples to null.

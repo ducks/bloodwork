@@ -40,7 +40,7 @@ struct Args {
     output: PathBuf,
     #[arg(long)]
     scenario: Option<PathBuf>,
-    #[arg(long,value_parser=["rust","blood"])]
+    #[arg(long,value_parser=["rust","blood","go","python","zig"])]
     language: Option<String>,
     #[arg(long)]
     suite: Option<String>,
@@ -89,6 +89,14 @@ fn run() -> Result<bool> {
     ensure!(
         a.timeout > 0 && a.iterations > 0 && a.iterations.checked_add(a.warmup).is_some(),
         "invalid limits"
+    );
+    ensure!(
+        matches!(a.language.as_deref(), None | Some("rust" | "blood"))
+            || matches!(
+                (a.word(0), a.word(1), a.suite.as_deref()),
+                ("workloads", "run" | "compare", None) | ("bench", "run", None | Some("execution"))
+            ),
+        "This worker is available for Soft Serve and execution benchmarks only"
     );
     if a.smoke {
         a.iterations = 1;

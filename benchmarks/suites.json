@@ -13,6 +13,7 @@
     "experiment": "008"
   },
   "execution": {
+    "languages": ["rust", "blood", "go", "python", "zig"],
     "question": "What does a new process cost through trace encoding?",
     "cases": [
       [

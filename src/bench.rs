@@ -23,8 +23,10 @@ pub fn stats(mut v: Vec<f64>) -> V {
 pub fn summary(rows: &[V]) -> V {
     let mut groups: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for r in rows {
-        if r["name"] == "blood-build"
-            || r["status"] != "passed"
+        if matches!(
+            r["name"].as_str(),
+            Some("blood-build" | "go-build" | "zig-build")
+        ) || r["status"] != "passed"
             || r["validated"] != true
             || r["warmup"] == true
         {
@@ -74,7 +76,13 @@ pub fn worker(path: &str) -> Result<()> {
     println!("{}", serde_json::to_string(&ice::schedule(&s))?);
     Ok(())
 }
-fn runtime(a: &Args, r: &mut Run, cases: &V, langs: &[&str], exe: Option<&Path>) -> Result<()> {
+fn runtime(
+    a: &Args,
+    r: &mut Run,
+    cases: &V,
+    langs: &[&str],
+    bins: &BTreeMap<&str, ice::Worker>,
+) -> Result<()> {
     for c in cases.as_array().context("execution.cases")? {
         let name = c[0].as_str().context("name")?;
         if a.smoke && name != "queue-small" {
@@ -101,8 +109,8 @@ fn runtime(a: &Args, r: &mut Run, cases: &V, langs: &[&str], exe: Option<&Path>)
         for &lang in langs {
             let mut args = if lang == "rust" {
                 vec![rust.to_str().unwrap(), "worker"]
-            } else if let Some(b) = exe {
-                vec![b.to_str().unwrap()]
+            } else if let Some(b) = bins.get(lang) {
+                b.command()?
             } else {
                 continue;
             };
@@ -113,7 +121,11 @@ fn runtime(a: &Args, r: &mut Run, cases: &V, langs: &[&str], exe: Option<&Path>)
                 &args,
                 &r.tmp.path().join("exec"),
             )?;
-            row["argv"] = json!([lang, format!("{name}.json")]);
+            if lang == "python" {
+                row["argv"][args.len() - 1] = json!(format!("{name}.json"));
+            } else {
+                row["argv"] = json!([lang, format!("{name}.json")]);
+            }
             row["input_sha256"] = json!(hash(&bytes));
             let result = serde_json::from_value::<History>(parsed(&row))
                 .map_err(anyhow::Error::from)
@@ -216,17 +228,24 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
         a.suite.as_ref().is_none_or(|s| s == name)
             && (!a.smoke || a.suite.is_some() || name == "execution")
     };
+    let mut workers = ice::LANGUAGES.to_vec();
+    ensure!(
+        suites["execution"]["languages"] == json!(workers),
+        "execution language definition mismatch"
+    );
     let mut langs = vec!["rust", "blood"];
     if let Some(l) = a.language.as_deref() {
+        workers.retain(|&lang| lang == l);
         langs.retain(|&lang| lang == l)
     }
-    let exe = if enabled("execution") && langs.contains(&"blood") {
-        ice::compile(r)?
+    let bins = if enabled("execution") {
+        ice::prepare(r, &workers)?
     } else {
-        None
+        BTreeMap::new()
     };
     for i in 0..(a.warmup + a.iterations) {
         if i > 0 || a.seed % 2 == 1 {
+            workers.rotate_left(1);
             langs.reverse()
         }
         for (name, def) in suites.as_object().unwrap() {
@@ -235,7 +254,7 @@ pub fn run(a: &Args, r: &mut Run) -> Result<()> {
             }
             r.trial = Some((name.clone(), i, i < a.warmup));
             match name.as_str() {
-                "execution" => runtime(a, r, &def["cases"], &langs, exe.as_deref())?,
+                "execution" => runtime(a, r, &def["cases"], &workers, &bins)?,
                 "compilation" | "binary-size" => {
                     for profile in def["profiles"].as_array().context("missing profiles")? {
                         for lang in &langs {
